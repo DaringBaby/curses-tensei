@@ -5,6 +5,7 @@
 #include "maps.h"
 #include "character.h"
 #include "player_vars.h"
+#include "abilities.h"
 #include <cmath>
 using namespace std;
 
@@ -48,7 +49,7 @@ inline int selected_member = -1;
 inline int selected_equip_slot = -1;
 inline int selected_equip = -1;
 inline int max_equip = 0;
-
+inline int selected_skill = -1;
 
 void print_gui(WINDOW* win1, WINDOW* win2, WINDOW* party_win, WINDOW* quests_win);
 void render_minimap(WINDOW *win, Player p);
@@ -59,3 +60,5 @@ void use_item_on_char(bool all);
 void show_item_description(WINDOW* textbox);
 void draw_character_status(WINDOW* status);
 void draw_character_equippable(WINDOW* equip_list, WINDOW* desc);
+void draw_skill_menu(WINDOW* skill_list, WINDOW* desc);
+

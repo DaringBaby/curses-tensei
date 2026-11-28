@@ -5,6 +5,7 @@
 #include <vector>
 #include <cstdlib>
 #include <ctime>
+#include <abilities.h>
 
 class Character {
 private:
@@ -41,6 +42,7 @@ private:
     std::string body;
     std::string gloves;
     std::string legs;
+    std::vector<Ability> abilities;
 
 public:
     Character(std::string char_name = "Hero", int start_level = 1)
@@ -77,7 +79,7 @@ public:
     int get_current_magic_resistance() const { return current_magic_resistance; }
     int get_current_speed() const { return current_speed; }
     int get_current_luck() const { return current_luck; }
-
+	
     std::string get_weapon() const { return weapon; }
     std::string get_gun() const { return gun; }
     std::string get_bullet() const { return bullet; }
@@ -85,7 +87,9 @@ public:
     std::string get_body() const { return body; }
     std::string get_gloves() const { return gloves; }
     std::string get_legs() const { return legs; }
+	const std::vector<Ability>& get_abilities() const { return abilities; }
 
+	
     void set_name(const std::string& new_name) { name = new_name; }
     void set_status(const std::string& new_status) { status = new_status; }
 
@@ -104,6 +108,17 @@ public:
     void set_gloves(const std::string& item) { gloves = item; }
     void set_legs(const std::string& item) { legs = item; }
 
+	void add_ability(int ability_id) {
+        Ability ab = get_ability_by_id(ability_id);
+        if (ab.id == 0) return;
+
+        // Evita duplicati
+        for (const auto& existing : abilities) {
+            if (existing.id == ab.id) return;
+        }
+        abilities.push_back(ab);
+	    }
+	
     void modify_attack(int delta) { current_attack = std::max(1, current_attack + delta); }
     void modify_defense(int delta) { current_defense = std::max(1, current_defense + delta); }
     void modify_magic_attack(int delta) { current_magic_attack = std::max(1, current_magic_attack + delta); }
@@ -199,6 +214,10 @@ inline std::vector<Character> create_random_party() {
         c.set_gloves(gloves[std::rand() % 4]);
         c.set_legs(legs[std::rand() % 4]);
 
+        c.add_ability(1);  // Dia
+        c.add_ability(10); // Lunge
+        c.add_ability(20 + (i * 2)); // Agi, Bufu, Zio, Zan
+        c.add_ability(50); // Tarukaja
         party.push_back(c);
     }
 
