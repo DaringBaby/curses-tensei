@@ -327,3 +327,24 @@ void draw_skill_menu(WINDOW* skill_list, WINDOW* desc) {
 	wrefresh(skill_list);
 	wrefresh(desc);
 }
+
+void show_battle_gui(WINDOW* battle_window, WINDOW* textbox) {
+	wrefresh(battle_window);
+	wrefresh(textbox);
+}
+
+void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window) {
+    int count = (int)battle_enemies.size();
+    if (count == 0) return;
+
+    for (int i = 0; i < count; i++) {
+        const auto& sprite = battle_enemies[i].get_sprite();
+        int center_x = (GAME_WIDTH * (i + 1)) / (count + 1);
+        int start_x = center_x - (int)sprite[0].size() / 2;
+        int start_y = GAME_HEIGHT - 2 - (int)sprite.size();
+
+        for (int j = 0; j < (int)sprite.size(); j++) {
+            mvwprintw(battle_window, start_y + j, start_x, "%s", sprite[j].c_str());
+        }
+    }
+}

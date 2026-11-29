@@ -6,6 +6,7 @@
 #include "character.h"
 #include "player_vars.h"
 #include "abilities.h"
+#include "enemy.h"
 #include <cmath>
 using namespace std;
 
@@ -61,4 +62,5 @@ void show_item_description(WINDOW* textbox);
 void draw_character_status(WINDOW* status);
 void draw_character_equippable(WINDOW* equip_list, WINDOW* desc);
 void draw_skill_menu(WINDOW* skill_list, WINDOW* desc);
-
+void show_battle_gui(WINDOW* battle_window, WINDOW* textbox);
+void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window);

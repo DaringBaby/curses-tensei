@@ -7,10 +7,11 @@
 #include "maps.h"
 #include "include/player_vars.h"
 #include "include/items.h"
+#include "include/battle.h"
 using namespace std;
 
 enum game_states {
-    FIELD, ITEM_MENU, USE_ITEM_ON_CHAR, SELECT_CHARA_STATUS, STATUS_MENU, EQUIP_SELECTION, SKILL_MENU // others to add
+    FIELD, ITEM_MENU, USE_ITEM_ON_CHAR, SELECT_CHARA_STATUS, STATUS_MENU, EQUIP_SELECTION, SKILL_MENU, BATTLE // others to add
 };
 
 int current_state;
@@ -24,6 +25,7 @@ int current_state;
 int main(int argc, char** argv)
 {
     initscr();
+    curs_set(0);
     resize_term(32, 105);
     noecho();
     refresh();
@@ -65,7 +67,8 @@ int main(int argc, char** argv)
 
 
     party = create_random_party();
-
+	start_battle();
+	current_state = game_states::BATTLE;
     while (1) {
         draw_player_team_status(party, party_win);
         print_gui(win1, win2, party_win, quests_win);
