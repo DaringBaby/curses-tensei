@@ -28,6 +28,9 @@ using namespace std;
 #define STATUS_WIDTH 21
 #define STATUS_HEIGHT 22
 
+#define BATTLE_ACTION_WIDTH 20
+#define BATTLE_ACTION_HEIGHT 8
+
 #define MAP_H 10
 #define MAP_W 10
 
@@ -64,3 +67,4 @@ void draw_character_equippable(WINDOW* equip_list, WINDOW* desc);
 void draw_skill_menu(WINDOW* skill_list, WINDOW* desc);
 void show_battle_gui(WINDOW* battle_window, WINDOW* textbox);
 void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window);
+void draw_battle_choices(WINDOW* battle_action, int battle_choice);

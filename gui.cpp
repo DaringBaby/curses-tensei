@@ -348,3 +348,39 @@ void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window) {
         }
     }
 }
+
+void draw_battle_choices(WINDOW* battle_action, int battle_choice) {
+	wclear(battle_action);
+	box(battle_action, 0, 0);
+	std::string option;
+	for (int i=0; i < 6; i++) {
+		if (battle_choice == i) {
+			wattron(battle_action, A_REVERSE);
+		}
+		switch(i) {
+			case 0:
+				option = "ATTACK";
+				break;
+			case 1:
+				option = "GUN";
+				break;
+			case 2:
+				option = "SKILL";
+				break;
+			case 3:
+				option = "ITEM";
+				break;
+			case 4:
+				option = "DEFEND";
+				break;
+			case 5:
+				option = "RUN";
+				break;
+		}
+		mvwprintw(battle_action, 1+i, 2, option.c_str());
+		if (battle_choice == i) {
+			wattroff(battle_action, A_REVERSE);
+		}
+	}
+	wrefresh(battle_action);
+}
