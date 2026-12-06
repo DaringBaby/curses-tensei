@@ -334,20 +334,56 @@ void show_battle_gui(WINDOW* battle_window, WINDOW* textbox) {
 }
 
 void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window) {
+	wclear(battle_window);
+	box(battle_window, 0, 0);
     int count = (int)battle_enemies.size();
     if (count == 0) return;
 
     for (int i = 0; i < count; i++) {
-        const auto& sprite = battle_enemies[i].get_sprite();
-        int center_x = (GAME_WIDTH * (i + 1)) / (count + 1);
-        int start_x = center_x - (int)sprite[0].size() / 2;
-        int start_y = GAME_HEIGHT - 2 - (int)sprite.size();
-
-        for (int j = 0; j < (int)sprite.size(); j++) {
-            mvwprintw(battle_window, start_y + j, start_x, "%s", sprite[j].c_str());
-        }
+    	if (battle_enemies[i].is_alive()) {
+    		const auto& sprite = battle_enemies[i].get_sprite();
+	        int center_x = (GAME_WIDTH * (i + 1)) / (count + 1);
+	        int start_x = center_x - (int)sprite[0].size() / 2;
+	        int start_y = GAME_HEIGHT - 2 - (int)sprite.size();
+	
+	        for (int j = 0; j < (int)sprite.size(); j++) {
+	            mvwprintw(battle_window, start_y + j, start_x, "%s", sprite[j].c_str());
+	        }	
+    	}
+        
     }
+    wrefresh(battle_window);
 }
+
+void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window, int selected_enemy) {
+	wclear(battle_window);
+	box(battle_window, 0, 0);
+    int count = (int)battle_enemies.size();
+    if (count == 0) return;
+
+    for (int i = 0; i < count; i++) {
+    	if (battle_enemies[i].is_alive()) {
+    		if (i == selected_enemy) {
+    			wattron(battle_window, A_REVERSE);
+    		}
+    		const auto& sprite = battle_enemies[i].get_sprite();
+	        int center_x = (GAME_WIDTH * (i + 1)) / (count + 1);
+	        int start_x = center_x - (int)sprite[0].size() / 2;
+	        int start_y = GAME_HEIGHT - 2 - (int)sprite.size();
+	
+	        for (int j = 0; j < (int)sprite.size(); j++) {
+	            mvwprintw(battle_window, start_y + j, start_x, "%s", sprite[j].c_str());
+	        }
+	        if (i == selected_enemy) {
+	        	wattroff(battle_window, A_REVERSE);
+	       	}	
+    	}
+        
+    }
+    wrefresh(battle_window);
+}
+
+
 
 void draw_battle_choices(WINDOW* battle_action, int battle_choice) {
 	wclear(battle_action);

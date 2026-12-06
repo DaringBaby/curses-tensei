@@ -68,3 +68,4 @@ void draw_skill_menu(WINDOW* skill_list, WINDOW* desc);
 void show_battle_gui(WINDOW* battle_window, WINDOW* textbox);
 void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window);
 void draw_battle_choices(WINDOW* battle_action, int battle_choice);
+void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window, int selected_enemy);

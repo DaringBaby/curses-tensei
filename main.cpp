@@ -1,6 +1,7 @@
 #include <string>
 #include <vector>
 #include <iostream>
+#include <random>
 #include "include/curses.h"
 #include "include/gui.h"
 #include "include/renderer.h"
@@ -16,7 +17,7 @@ enum game_states {
 
 int current_state;
 
-
+std::mt19937 gen(std::random_device{}());
 
 
 
@@ -68,7 +69,6 @@ int main(int argc, char** argv)
 
     party = create_random_party();
 	start_battle();
-	current_state = game_states::BATTLE;
     while (1) {
         draw_player_team_status(party, party_win);
         print_gui(win1, win2, party_win, quests_win);

@@ -143,6 +143,10 @@ public:
         hp = std::max(0, hp - dmg);
     }
 
+    void take_nonlethal_damage(int dmg) {
+    	hp = std::max(1, hp - dmg);
+    }
+
     void heal(int amount) {
         hp = std::min(max_hp, hp + amount);
     }
@@ -199,13 +203,13 @@ inline std::vector<Character> create_random_party() {
     for (int i = 0; i < 4; i++) {
         Character c(names[i], 1);
 
-        c.set_attack(8 + std::rand() % 8);
+        c.set_attack(20 + std::rand() % 8);
         c.set_defense(8 + std::rand() % 8);
         c.set_magic_attack(8 + std::rand() % 8);
         c.set_magic_resistance(8 + std::rand() % 8);
         c.set_speed(8 + std::rand() % 8);
         c.set_luck(8 + std::rand() % 8);
-
+		c.set_status("Normal");
         c.set_weapon(weapons[std::rand() % 4]);
         c.set_gun(guns[std::rand() % 4]);
         c.set_bullet(bullets[std::rand() % 4]);

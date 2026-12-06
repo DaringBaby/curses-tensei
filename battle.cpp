@@ -22,14 +22,12 @@ void battle(std::vector<Enemy> battle_enemies) {
 		mvwprintw(textbox, 2, 2, "%s and %s appeared!", battle_enemies[0].get_name().c_str(), battle_enemies[1].get_name().c_str());
 	}
 	show_battle_gui(battle_window, textbox);
-	int ch;
-	do {
-	    ch = getch();
-	} while (ch != '\n');
+	wait_input();
 	wclear(textbox);
 	box(textbox, 0, 0);
-	
+	int ch;
 	int battle_choice = 0;
+	int selected_enemy = 0;
 	while (1) {
 		// start turn
 		show_battle_gui(battle_window, textbox);
@@ -40,7 +38,32 @@ void battle(std::vector<Enemy> battle_enemies) {
 				if (!party[actor.index].is_alive()) {
 					continue;
 				}
+				battle_choice = 0;
 				do {
+					wclear(textbox);
+					box(textbox, 0, 0);
+					// TODO: STATUS EFFECTS: POISON, PARALYSIS, SLEEP, CHARM, MUTE
+					if (party[actor.index].get_status() != "Normal") {
+						if (gen() % 4) {
+							mvwprintw(textbox, 2, 2, "%s recovered from %s!", party[actor.index].get_name().c_str(), party[actor.index].get_status());
+							wrefresh(textbox);
+							party[actor.index].set_status("Normal");
+							wait_input();
+						}
+					}
+					if (party[actor.index].get_status() == "Paralysis") {
+						mvwprintw(textbox, 2, 2, "%s is paralyzed!", party[actor.index].get_name().c_str());
+						wrefresh(textbox);
+						wait_input();
+						continue;
+					}
+					else if (party[actor.index].get_status() == "Sleep") {
+						mvwprintw(textbox, 2, 2, "%s is sleeping!", party[actor.index].get_name().c_str());
+						wrefresh(textbox);
+						wait_input();
+						continue;
+					}
+					
 					mvwprintw(textbox, 2, 2, "What will %s do?", party[actor.index].get_name().c_str());
 					draw_battle_choices(battle_action, battle_choice);
 					wrefresh(textbox);
@@ -53,14 +76,72 @@ void battle(std::vector<Enemy> battle_enemies) {
 						battle_choice++;
 					}
 					else if (ch == '\n') {
-						mvwprintw(textbox, 2, 2, "You attacked!");
-						wrefresh(textbox);
-						getch();
 						break;
 					}	
 				} while (ch != '\n');
 					// TODO: battle_actions
-				
+				wclear(textbox);
+				box(textbox, 0, 0);
+				switch (battle_choice) {
+					// DA FARE IL SELETTORE DI NEMICI
+					case 0:					// ATTACK
+						if (party[actor.index].get_status() == "Charm") {
+							mvwprintw(textbox, 2, 2, "%s is Charmed!");
+							wrefresh(textbox);
+							wait_input();
+							int rng = gen() % party.size();
+							if (party[rng].is_alive()) {
+								normal_attack(party[actor.index], party[rng], textbox);
+							}
+							continue;
+						}
+
+						// single attack for now
+						// count alive enemies
+						std::vector<int> index_alive_enemies;
+						for (int i = 0; i < (int)battle_enemies.size(); i++) {
+							if (battle_enemies[i].is_alive()) {
+								index_alive_enemies.push_back(i);
+							}
+						}
+						if (index_alive_enemies.size() == 1) {
+							normal_attack(party[actor.index], battle_enemies[index_alive_enemies[0]], textbox);
+						}
+						else if (index_alive_enemies.size() > 1) {
+							int sel = 0;
+							int n = (int)index_alive_enemies.size();
+
+							while (true) {
+								draw_enemies(battle_enemies, battle_window, index_alive_enemies[sel]);
+								wrefresh(battle_window);
+								wclear(textbox);
+								box(textbox, 0, 0);
+								mvwprintw(textbox, 2, 2, "Target: %s", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
+								wrefresh(textbox);
+
+								ch = getch();
+								if (ch == KEY_LEFT) {
+									sel = (sel - 1 + n) % n;
+								}
+								else if (ch == KEY_RIGHT) {
+									sel = (sel + 1) % n;
+								}
+								else if (ch == '\n') {
+									normal_attack(party[actor.index], battle_enemies[index_alive_enemies[sel]], textbox);
+									break;
+								}
+							}
+						}
+	
+						if (party[actor.index].get_status() == "Poison") {
+							wait_input();
+							int hp_lost = party[actor.index].get_max_hp()/10;
+							party[actor.index].take_nonlethal_damage(hp_lost);
+							mvwprintw(textbox, 2, 2, "%s lost %d HP due to Poison.", party[actor.index].get_name(), hp_lost);
+							wrefresh(textbox);
+							wait_input();
+						}
+				}
 				
 			}
 			
@@ -68,7 +149,41 @@ void battle(std::vector<Enemy> battle_enemies) {
 				if (!battle_enemies[actor.index].is_alive()) {
 					continue;
 				}
+				// only normal attack for now
+				bool hittable = false;
+				int rng_idx;
+				do {
+					rng_idx = gen() % party.size();
+					if (party[rng_idx].is_alive()) {
+						hittable = true;
+					}
+				} while (!hittable);
+				normal_attack(battle_enemies[actor.index], party[rng_idx], textbox);
 			}
+			
+			draw_enemies(battle_enemies, battle_window);
+			if (check_team_loss()) {
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "You lose!");
+				wrefresh(textbox);
+				wait_input();
+				battle_choice = 0;
+				for (auto& member : party) {
+					member.heal(1);
+				}
+				return;
+			};
+			if (check_enemy_loss(battle_enemies)) {
+				// TODO: win 
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "You won!");
+				wrefresh(textbox);
+				wait_input();
+				battle_choice = 0;
+				return;
+			};
 		}
 		
 	}
@@ -93,4 +208,94 @@ std::vector<TurnActor> get_turn_order(std::vector<Enemy> battle_enemies) {
     });
 
     return order;
+}
+
+void wait_input() {
+	bool next = false;
+	do {
+		int ch = getch();
+		if (ch == '\n') {
+			next = true;
+		}
+	} while (next == false);
+	return;
+}
+
+void set_battle_textbox(WINDOW* textbox, std::string text) {
+	wclear(textbox);
+	box(textbox, 0, 0);
+	mvwprintw(textbox, 2, 2, text.c_str());
+	wrefresh(textbox);
+}
+
+void normal_attack(const Character& attacker, Enemy& defender, WINDOW* textbox) {
+	wclear(textbox);
+	box(textbox, 0, 0);
+	mvwprintw(textbox, 2, 2, "%s attacked %s!", attacker.get_name().c_str(), defender.get_name().c_str());
+	wrefresh(textbox);
+	wait_input();
+	wclear(textbox);
+	box(textbox, 0, 0);
+	int damage = std::max(0, attacker.get_current_attack() - defender.get_current_defense());
+	if (defender.get_affinity(AbilityElement::PHYSICAL) == Affinity::RESIST) {
+		damage = damage / 2;
+	}
+	else if (defender.get_affinity(AbilityElement::PHYSICAL) == Affinity::WEAK) {
+		damage = damage * 2;
+	}
+	mvwprintw(textbox, 2, 2, "%s dealt %d damage!", attacker.get_name().c_str(), damage);
+	defender.take_damage(damage);
+	wrefresh(textbox);
+	wait_input();
+	return;
+}
+
+void normal_attack(const Character& attacker, Character& defender, WINDOW* textbox) {
+	wclear(textbox);
+	box(textbox, 0, 0);
+	mvwprintw(textbox, 2, 2, "%s attacked %s!", attacker.get_name().c_str(), defender.get_name().c_str());
+	wrefresh(textbox);
+	wait_input();
+	wclear(textbox);
+	box(textbox, 0, 0);
+	int damage = std::max(0, attacker.get_current_attack() - defender.get_current_defense());
+	mvwprintw(textbox, 2, 2, "%s dealt %d damage!", attacker.get_name().c_str(), damage);
+	defender.take_damage(damage);
+	wrefresh(textbox);
+	wait_input();
+	return;
+}
+
+void normal_attack(const Enemy& attacker, Character& defender, WINDOW* textbox) {
+	wclear(textbox);
+	box(textbox, 0, 0);
+	mvwprintw(textbox, 2, 2, "%s attacked %s!", attacker.get_name().c_str(), defender.get_name().c_str());
+	wrefresh(textbox);
+	wait_input();
+	wclear(textbox);
+	box(textbox, 0, 0);
+	int damage = std::max(0, attacker.get_current_attack() - defender.get_current_defense());
+	mvwprintw(textbox, 2, 2, "%s dealt %d damage!", attacker.get_name().c_str(), damage);
+	defender.take_damage(damage);
+	wrefresh(textbox);
+	wait_input();
+	return;
+}
+
+bool check_team_loss() {
+	for (const auto& member : party) {
+		if (member.is_alive()) {
+			return false;
+		}
+	}
+	return true;
+}
+
+bool check_enemy_loss(std::vector<Enemy> battle_enemies) {
+	for (const auto& enemy : battle_enemies) {
+		if (enemy.is_alive()) {
+			return false;
+		}
+	}
+	return true;
 }

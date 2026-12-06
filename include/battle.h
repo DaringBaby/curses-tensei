@@ -1,5 +1,7 @@
 #pragma once
 #include <vector>
+#include <random>
+#include <algorithm>
 #include "character.h"
 #include "player_vars.h"
 #include "gui.h"
@@ -15,3 +17,14 @@ struct TurnActor {
 void start_battle();
 void battle(std::vector<Enemy> battle_enemies);
 std::vector<TurnActor> get_turn_order(std::vector<Enemy> battle_enemies);
+void wait_input();
+void set_battle_textbox(WINDOW* textbox, std::string text);
+
+void normal_attack(const Character& attacker, Enemy& defender, WINDOW* textbox);
+void normal_attack(const Enemy& attacker, Character& defender, WINDOW* textbox);
+void normal_attack(const Character& attacker, Character& defender, WINDOW* textbox);
+
+bool check_team_loss();
+bool check_enemy_loss(std::vector<Enemy> battle_enemies);
+
+extern std::mt19937 gen;
