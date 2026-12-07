@@ -82,6 +82,7 @@ void battle(std::vector<Enemy> battle_enemies) {
 					// TODO: battle_actions
 				wclear(textbox);
 				box(textbox, 0, 0);
+				std::vector<int> index_alive_enemies;
 				switch (battle_choice) {
 					// DA FARE IL SELETTORE DI NEMICI
 					case 0:					// ATTACK
@@ -96,9 +97,9 @@ void battle(std::vector<Enemy> battle_enemies) {
 							continue;
 						}
 
-						// single attack for now
-						// count alive enemies
-						std::vector<int> index_alive_enemies;
+						// select attacker 
+						index_alive_enemies.clear();
+					
 						for (int i = 0; i < (int)battle_enemies.size(); i++) {
 							if (battle_enemies[i].is_alive()) {
 								index_alive_enemies.push_back(i);
@@ -132,15 +133,66 @@ void battle(std::vector<Enemy> battle_enemies) {
 								}
 							}
 						}
-	
-						if (party[actor.index].get_status() == "Poison") {
-							wait_input();
-							int hp_lost = party[actor.index].get_max_hp()/10;
-							party[actor.index].take_nonlethal_damage(hp_lost);
-							mvwprintw(textbox, 2, 2, "%s lost %d HP due to Poison.", party[actor.index].get_name(), hp_lost);
+						break;
+					case 1:
+						if (party[actor.index].get_status() == "Charm") {
+							wclear(textbox);
+							box(textbox, 0, 0);
+							mvwprintw(textbox, 2, 2, "%s is Charmed!", party[actor.index].get_name().c_str());
 							wrefresh(textbox);
 							wait_input();
+							int rng = gen() % party.size();
+							if (party[rng].is_alive()) {
+								normal_attack(party[actor.index], party[rng], textbox);
+							}
+							continue;
 						}
+
+						// select attacker
+						index_alive_enemies.clear();
+						for (int i = 0; i < (int)battle_enemies.size(); i++) {
+							if (battle_enemies[i].is_alive()) {
+								index_alive_enemies.push_back(i);
+							}
+						}
+						if (index_alive_enemies.size() == 1) {
+							gun_attack(party[actor.index], battle_enemies[index_alive_enemies[0]], textbox);
+						}
+						else if (index_alive_enemies.size() > 1) {
+							int sel = 0;
+							int n = (int)index_alive_enemies.size();
+
+							while (true) {
+								draw_enemies(battle_enemies, battle_window, index_alive_enemies[sel]);
+								wrefresh(battle_window);
+								wclear(textbox);
+								box(textbox, 0, 0);
+								mvwprintw(textbox, 2, 2, "Target: %s", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
+								wrefresh(textbox);
+
+								ch = getch();
+								if (ch == KEY_LEFT) {
+									sel = (sel - 1 + n) % n;
+								}
+								else if (ch == KEY_RIGHT) {
+									sel = (sel + 1) % n;
+								}
+								else if (ch == '\n') {
+									gun_attack(party[actor.index], battle_enemies[index_alive_enemies[sel]], textbox);
+									break;
+								}
+							}
+						}
+						break;
+				}
+				
+				if (party[actor.index].get_status() == "Poison") {
+					wait_input();
+					int hp_lost = party[actor.index].get_max_hp()/10;
+					party[actor.index].take_nonlethal_damage(hp_lost);
+					mvwprintw(textbox, 2, 2, "%s lost %d HP due to Poison.", party[actor.index].get_name(), hp_lost);
+					wrefresh(textbox);
+					wait_input();
 				}
 				
 			}
@@ -236,7 +288,7 @@ void normal_attack(const Character& attacker, Enemy& defender, WINDOW* textbox) 
 	wait_input();
 	wclear(textbox);
 	box(textbox, 0, 0);
-	int damage = std::max(0, attacker.get_current_attack() - defender.get_current_defense());
+	int damage = std::max(0, melee_attack_power(attacker) - defender.get_current_defense());
 	if (defender.get_affinity(AbilityElement::PHYSICAL) == Affinity::RESIST) {
 		damage = damage / 2;
 	}
@@ -258,7 +310,7 @@ void normal_attack(const Character& attacker, Character& defender, WINDOW* textb
 	wait_input();
 	wclear(textbox);
 	box(textbox, 0, 0);
-	int damage = std::max(0, attacker.get_current_attack() - defender.get_current_defense());
+	int damage = std::max(0, melee_attack_power(attacker) - defender.get_current_defense());
 	mvwprintw(textbox, 2, 2, "%s dealt %d damage!", attacker.get_name().c_str(), damage);
 	defender.take_damage(damage);
 	wrefresh(textbox);
@@ -282,6 +334,55 @@ void normal_attack(const Enemy& attacker, Character& defender, WINDOW* textbox) 
 	return;
 }
 
+void gun_attack(const Character& attacker, Enemy& defender, WINDOW* textbox) {
+	wclear(textbox);
+	box(textbox, 0, 0);
+	mvwprintw(textbox, 2, 2, "%s shot %s!", attacker.get_name().c_str(), defender.get_name().c_str());
+	wrefresh(textbox);
+	wait_input();
+	wclear(textbox);
+	box(textbox, 0, 0);
+	int damage = std::max(0, gun_attack_power(attacker) - defender.get_current_defense());
+	if (defender.get_affinity(AbilityElement::GUN) == Affinity::RESIST) {
+		damage = damage / 2;
+	}
+	else if (defender.get_affinity(AbilityElement::GUN) == Affinity::WEAK) {
+		damage = damage * 2;
+	}
+	mvwprintw(textbox, 2, 2, "%s dealt %d damage!", attacker.get_name().c_str(), damage);
+	defender.take_damage(damage);
+	wrefresh(textbox);
+	wait_input();
+	std::string b_name = attacker.get_bullet();
+	Item bullet = get_item_by_name(b_name);
+	std::string status_to_apply;
+	switch (bullet.status) {
+		case StatusEffect::POISON:
+			status_to_apply = "Poison";
+			break;
+		case StatusEffect::PARALYSIS:
+			status_to_apply = "Paralysis";
+			break;
+		case StatusEffect::SLEEP:
+			status_to_apply = "Sleep";
+			break;
+		case StatusEffect::CHARM:
+			status_to_apply = "Charm";
+			break;
+		case StatusEffect::MUTE:
+			status_to_apply = "Mute";
+			break;
+	}
+	if (gen() % 4 == 0) {
+		defender.set_status(status_to_apply);
+		wclear(textbox);
+		box(textbox, 0, 0);
+		mvwprintw(textbox, 2, 2, "%s applied %s to %s!", 2, 2, attacker.get_name().c_str(), status_to_apply.c_str(), defender.get_name().c_str());
+		wait_input();
+	}
+	
+}
+
 bool check_team_loss() {
 	for (const auto& member : party) {
 		if (member.is_alive()) {
@@ -298,4 +399,30 @@ bool check_enemy_loss(std::vector<Enemy> battle_enemies) {
 		}
 	}
 	return true;
+}
+
+int melee_attack_power(const Character& attacker) {
+    int atk = attacker.get_current_attack();
+
+    if (attacker.get_gun() != "None") {
+        std::string g_name = attacker.get_gun();
+        atk -= get_item_by_name(g_name).attack_boost;
+    }
+    if (attacker.get_bullet() != "None") {
+        std::string b_name = attacker.get_bullet();
+        atk -= get_item_by_name(b_name).attack_boost;
+    }
+
+    return std::max(0, atk);
+}
+
+int gun_attack_power(const Character& attacker) {
+	int atk = attacker.get_current_attack();
+
+	if (attacker.get_weapon() != "None") {
+		std::string w_name = attacker.get_weapon();
+		atk -= get_item_by_name(w_name).attack_boost;
+	}
+
+	return std::max(0, atk);
 }

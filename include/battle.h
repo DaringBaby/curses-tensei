@@ -23,7 +23,9 @@ void set_battle_textbox(WINDOW* textbox, std::string text);
 void normal_attack(const Character& attacker, Enemy& defender, WINDOW* textbox);
 void normal_attack(const Enemy& attacker, Character& defender, WINDOW* textbox);
 void normal_attack(const Character& attacker, Character& defender, WINDOW* textbox);
-
+void gun_attack(const Character& attacker, Enemy& defender, WINDOW* textbox);
+int melee_attack_power(const Character& attacker);
+int gun_attack_power(const Character& attacker);
 bool check_team_loss();
 bool check_enemy_loss(std::vector<Enemy> battle_enemies);
 
