@@ -377,7 +377,7 @@ void gun_attack(const Character& attacker, Enemy& defender, WINDOW* textbox) {
 		defender.set_status(status_to_apply);
 		wclear(textbox);
 		box(textbox, 0, 0);
-		mvwprintw(textbox, 2, 2, "%s applied %s to %s!", 2, 2, attacker.get_name().c_str(), status_to_apply.c_str(), defender.get_name().c_str());
+		mvwprintw(textbox, 2, 2, "%s applied %s to %s!", attacker.get_name().c_str(), status_to_apply.c_str(), defender.get_name().c_str());
 		wait_input();
 	}
 	
