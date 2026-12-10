@@ -11,9 +11,14 @@ void battle(std::vector<Enemy> battle_enemies) {
 	WINDOW* battle_window = newwin(GAME_HEIGHT, GAME_WIDTH, 0, 25);
 	WINDOW* textbox = newwin(TEXTBOX_HEIGHT, TEXTBOX_WIDTH, 24, 25);
 	WINDOW* battle_action = newwin(BATTLE_ACTION_HEIGHT, BATTLE_ACTION_WIDTH, 21, 1);
+	WINDOW* party_status = newwin(PARTY_HEIGHT, PARTY_WIDTH, 19, 75);
+	WINDOW* inventory_win = newwin(ITEM_HEIGHT, ITEM_WIDTH, 0, 75);
+	WINDOW* skills_win = newwin(STATUS_WIDTH, STATUS_HEIGHT, 0, 1);
 	box(battle_window, 0, 0);
 	box(textbox, 0, 0);
 	box(battle_action, 0, 0);
+	box(party_status, 0, 0);
+	draw_player_team_status(party, party_status);
 	draw_enemies(battle_enemies, battle_window);
 	if (battle_enemies.size() == 1) {
 		mvwprintw(textbox, 2, 2, "%s appeared!", battle_enemies[0].get_name().c_str());	
@@ -30,14 +35,18 @@ void battle(std::vector<Enemy> battle_enemies) {
 	int selected_enemy = 0;
 	while (1) {
 		// start turn
+		draw_inventory(inventory_win);
 		show_battle_gui(battle_window, textbox);
 		draw_enemies(battle_enemies, battle_window);
+		draw_player_team_status(party, party_status);
+		wrefresh(party_status);
 		auto turn_order = get_turn_order(battle_enemies);
 		for (const auto& actor : turn_order) {
 			if (actor.is_player) {
 				if (!party[actor.index].is_alive()) {
 					continue;
 				}
+				draw_skill_menu(skills_win, textbox, actor.index);
 				battle_choice = 0;
 				do {
 					wclear(textbox);
@@ -184,6 +193,8 @@ void battle(std::vector<Enemy> battle_enemies) {
 							}
 						}
 						break;
+					case 2:
+					// TODO: skills
 				}
 				
 				if (party[actor.index].get_status() == "Poison") {
@@ -372,12 +383,16 @@ void gun_attack(const Character& attacker, Enemy& defender, WINDOW* textbox) {
 		case StatusEffect::MUTE:
 			status_to_apply = "Mute";
 			break;
+		default:
+			status_to_apply = "";
+			break;
 	}
-	if (gen() % 4 == 0) {
+	if (status_to_apply != "" && gen() % 4 == 0) {
 		defender.set_status(status_to_apply);
 		wclear(textbox);
 		box(textbox, 0, 0);
 		mvwprintw(textbox, 2, 2, "%s applied %s to %s!", attacker.get_name().c_str(), status_to_apply.c_str(), defender.get_name().c_str());
+		wrefresh(textbox);
 		wait_input();
 	}
 	
