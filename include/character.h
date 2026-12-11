@@ -5,7 +5,7 @@
 #include <vector>
 #include <cstdlib>
 #include <ctime>
-#include <abilities.h>
+#include "abilities.h"
 
 class Character {
 private:

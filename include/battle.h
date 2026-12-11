@@ -5,7 +5,7 @@
 #include "character.h"
 #include "player_vars.h"
 #include "gui.h"
-#include "curses.h"
+#include <ncurses.h>
 #include "enemy.h"
 
 struct TurnActor {

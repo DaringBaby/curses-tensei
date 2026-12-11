@@ -1,6 +1,6 @@
 #include "include/gui.h"
 #include "include/character.h"
-#include "include/curses.h"
+#include <ncurses.h>
 #include "include/items.h"
 #include "include/player_vars.h"
 
@@ -359,6 +359,36 @@ void draw_skill_menu(WINDOW* skill_list, WINDOW* desc, int index) {
 	wrefresh(desc);
 }
 
+void draw_skill_menu(WINDOW* skill_list, WINDOW* desc, int index, int selected) {
+	wclear(skill_list);
+	wclear(desc);
+	box(skill_list, 0, 0);
+	box(desc, 0, 0);
+	int count = 0;
+	std::string type_cost;
+	mvwprintw(skill_list, 0, (STATUS_WIDTH-3)/2, "SKILLS");
+	std::vector<Ability> abilities = party[index].get_abilities();
+	for (const auto& ability : abilities) {
+		if (count == selected) {
+			mvwprintw(desc, 2, 1, "%s", ability.desc.c_str());
+			wattron(skill_list, A_REVERSE);
+		}
+		mvwprintw(skill_list, (2 * count) + 2, 2, "%s", ability.name.c_str());
+		if (ability.cost_type == AbilityCost::MP) {
+			type_cost = "MP";
+		}
+		else {
+			type_cost = "HP";
+		}
+		mvwprintw(skill_list, (2 * count) + 3, 13, "%d%s", ability.cost, type_cost.c_str());
+		if (count == selected) {
+			wattroff(skill_list, A_REVERSE);
+		}
+		count++;
+	}
+	wrefresh(skill_list);
+	wrefresh(desc);
+}
 
 void show_battle_gui(WINDOW* battle_window, WINDOW* textbox) {
 	wrefresh(battle_window);

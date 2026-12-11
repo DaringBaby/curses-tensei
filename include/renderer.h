@@ -1,5 +1,5 @@
 #pragma once
-#include "curses.h"
+#include <ncurses.h>
 #include "gui.h"
 #include "events_system.h"
 

@@ -1,8 +1,8 @@
 #pragma once
 #include <vector>
 #include <string>
-#include <items.h>
-#include <character.h>
+#include "items.h"
+#include "character.h"
 struct InventorySlot {
     int item_id;
     int quantity;

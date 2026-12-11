@@ -33,6 +33,7 @@ void battle(std::vector<Enemy> battle_enemies) {
 	int ch;
 	int battle_choice = 0;
 	int selected_enemy = 0;
+	int selected_skill = 0;
 	while (1) {
 		// start turn
 		draw_inventory(inventory_win);
@@ -195,6 +196,59 @@ void battle(std::vector<Enemy> battle_enemies) {
 						break;
 					case 2:
 					// TODO: skills
+					if (party[actor.index].get_status() == "Charm") {
+						wclear(textbox);
+						box(textbox, 0, 0);
+						mvwprintw(textbox, 2, 2, "%s is Charmed!", party[actor.index].get_name().c_str());
+						wrefresh(textbox);
+						wait_input();
+						int rng = gen() % party.size();
+						if (party[rng].is_alive()) {
+							normal_attack(party[actor.index], party[rng], textbox);
+						}
+						continue;
+					}
+
+					if (party[actor.index].get_status() == "Mute") {
+						wclear(textbox);
+						box(textbox, 0, 0);
+						mvwprintw(textbox, 2, 2, "%s is Muted!", party[actor.index].get_name().c_str());
+						wrefresh(textbox);
+						wait_input();
+						continue;
+					}
+
+					selected_skill = 0;
+					while (1) {
+						// TODO: when you have no skill?
+						draw_skill_menu(skills_win, textbox, actor.index, selected_skill);
+						ch = getch();
+						if (ch == KEY_UP && selected_skill > 0) {
+							selected_skill--;
+						}
+						else if (ch == KEY_DOWN && selected_skill < party[actor.index].get_abilities().size()-1) {
+							selected_skill++;
+						}
+						if (ch == '\n') {
+							if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::HP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_hp()) {
+								party[actor.index].take_nonlethal_damage(party[actor.index].get_abilities()[selected_skill].cost);					
+							}
+							else if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::MP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_mp()) {
+								party[actor.index].use_mp(party[actor.index].get_abilities()[selected_skill].cost);
+							}
+							break;
+						}
+						
+					}
+
+					// test spell
+					wclear(textbox);
+					box(textbox, 0, 0);
+					mvwprintw(textbox, 2, 2, "%s used %s!", party[actor.index].get_name().c_str(), party[actor.index].get_abilities()[selected_skill].name.c_str());
+					wrefresh(textbox);
+					wait_input();
+					
+					
 				}
 				
 				if (party[actor.index].get_status() == "Poison") {

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <string>
-#include "curses.h"
+#include <ncurses.h>
 #include "maps.h"
 #include "character.h"
 #include "player_vars.h"
@@ -68,6 +68,7 @@ void draw_character_status(WINDOW* status);
 void draw_character_equippable(WINDOW* equip_list, WINDOW* desc);
 void draw_skill_menu(WINDOW* skill_list, WINDOW* desc);
 void draw_skill_menu(WINDOW* skill_list, WINDOW* desc, int index);
+void draw_skill_menu(WINDOW* skill_list, WINDOW* desc, int index, int selected);
 void show_battle_gui(WINDOW* battle_window, WINDOW* textbox);
 void draw_enemies(std::vector<Enemy> battle_enemies, WINDOW* battle_window);
 void draw_battle_choices(WINDOW* battle_action, int battle_choice);

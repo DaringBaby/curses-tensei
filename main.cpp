@@ -2,10 +2,10 @@
 #include <vector>
 #include <iostream>
 #include <random>
-#include "include/curses.h"
+#include <ncurses.h>
 #include "include/gui.h"
 #include "include/renderer.h"
-#include "maps.h"
+#include "include/maps.h"
 #include "include/player_vars.h"
 #include "include/items.h"
 #include "include/battle.h"
