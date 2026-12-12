@@ -230,17 +230,83 @@ void battle(std::vector<Enemy> battle_enemies) {
 							selected_skill++;
 						}
 						if (ch == '\n') {
+							break;
+						}
+						
+					}
+					int index_to_use = 0;		// -1: ENTIRE PARTY, 0-3: actor.idx
+					Ability skill = party[actor.index].get_abilities()[selected_skill];
+					if (skill.target_type == AbilityTargetType::PLAYER) {
+						if (skill.target_number == AbilityTargetNumber::ALL) {
+							index_to_use = -1;
 							if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::HP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_hp()) {
 								party[actor.index].take_nonlethal_damage(party[actor.index].get_abilities()[selected_skill].cost);					
 							}
 							else if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::MP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_mp()) {
 								party[actor.index].use_mp(party[actor.index].get_abilities()[selected_skill].cost);
 							}
-							break;
+							else {
+								wclear(textbox);
+								box(textbox, 0, 0);
+								mvwprintw(textbox, 2, 2, "Not enough resources.");
+								wait_input();
+								wrefresh(textbox);
+								continue;
+							}
 						}
-						
+						else {
+							while (1) {
+								// select where to cast (team)
+								draw_player_team_status(party, party_status, index_to_use);
+								ch = getch();
+								if (ch == KEY_UP && index_to_use > 0) {
+									index_to_use--;
+								}
+								else if (ch == KEY_DOWN && index_to_use < party.size() - 1) {
+									index_to_use++;
+								}
+								if (ch == '\n') {
+									if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::HP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_hp()) {
+										party[actor.index].take_nonlethal_damage(party[actor.index].get_abilities()[selected_skill].cost);
+										break;					
+									}
+									else if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::MP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_mp()) {
+										party[actor.index].use_mp(party[actor.index].get_abilities()[selected_skill].cost);
+										break;
+									}
+									else {
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "Not enough resources.");
+										wait_input();
+										wrefresh(textbox);
+										continue;
+									}
+								}
+							}
+						}
 					}
-
+					// TODO: enemy selection too
+					
+					// check ability type
+					switch (skill.type) {
+						case AbilityType::HEALING:
+							break;
+						case AbilityType::REVIVE:
+							break;
+						case AbilityType::CURE_STATUS:
+							break;
+						case AbilityType::PUT_STATUS:
+							break;
+						case AbilityType::DAMAGING:
+							break;
+						case AbilityType::BUFF:
+							break;
+						case AbilityType::UTILITIES:
+							// can't use them
+							break;
+					}
+					draw_player_team_status(party, party_status, index_to_use);
 					// test spell
 					wclear(textbox);
 					box(textbox, 0, 0);

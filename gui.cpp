@@ -81,6 +81,30 @@ void draw_player_team_status(std::vector<Character> party, WINDOW* party_win) {
     }
 }
 
+void draw_player_team_status(std::vector<Character> party, WINDOW* party_win, int selected) {
+	wclear(party_win);
+	box(party_win, 0, 0);
+    for (int i = 0; i < party.size(); i++) {
+        wattron(party_win, COLOR_PAIR(4) | A_BOLD);
+
+        if (selected == i) {
+            wattron(party_win, A_REVERSE);
+        }
+
+        mvwprintw(party_win, 1 + i * 2, 1, party[i].get_name().c_str());
+
+
+
+        wattroff(party_win, COLOR_PAIR(4) | A_BOLD);
+        mvwprintw(party_win, 1 + i * 2, 12, "Lv. %d", party[i].get_level());
+
+        if (selected == i) {
+            wattroff(party_win, A_REVERSE);
+        }
+        mvwprintw(party_win, 2 + 2 * i, 2, "HP:%d/%d MP:%d", party[i].get_hp(), party[i].get_max_hp(), party[i].get_mp());
+    }
+    wrefresh(party_win);
+}
 
 void set_text(WINDOW* textbox, std::string message) {
     mvwprintw(textbox, 1, 2, "%s", message.c_str());

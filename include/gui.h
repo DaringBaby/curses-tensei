@@ -60,6 +60,7 @@ inline int selected_skill = -1;
 void print_gui(WINDOW* win1, WINDOW* win2, WINDOW* party_win, WINDOW* quests_win);
 void render_minimap(WINDOW *win, Player p);
 void draw_player_team_status(std::vector<Character> party, WINDOW* party_win);
+void draw_player_team_status(std::vector<Character> party, WINDOW* party_win, int selected);
 void set_text(WINDOW* textbox, std::string message);
 void draw_inventory(WINDOW* inventory_win);
 void use_item_on_char(bool all);
