@@ -26,6 +26,9 @@ void normal_attack(const Character& attacker, Character& defender, WINDOW* textb
 void gun_attack(const Character& attacker, Enemy& defender, WINDOW* textbox);
 int melee_attack_power(const Character& attacker);
 int gun_attack_power(const Character& attacker);
+void healing_skill(WINDOW* textbox, Ability skill, int index_to_use, int actor_index);
+void healing_skill_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy> battle_enemies);
+
 bool check_team_loss();
 bool check_enemy_loss(std::vector<Enemy> battle_enemies);
 

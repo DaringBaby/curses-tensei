@@ -286,11 +286,92 @@ void battle(std::vector<Enemy> battle_enemies) {
 							}
 						}
 					}
-					// TODO: enemy selection too
+					else if (skill.target_type == AbilityTargetType::ENEMY) {
+						if (skill.target_number == AbilityTargetNumber::ALL) {
+							index_to_use = -1;
+							if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::HP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_hp()) {
+								party[actor.index].take_nonlethal_damage(party[actor.index].get_abilities()[selected_skill].cost);	
+								break;				
+							}
+							else if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::MP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_mp()) {
+								party[actor.index].use_mp(party[actor.index].get_abilities()[selected_skill].cost);
+								break;
+							}
+							else {
+								wclear(textbox);
+								box(textbox, 0, 0);
+								mvwprintw(textbox, 2, 2, "Not enough resources.");
+								wait_input();
+								wrefresh(textbox);
+								continue;
+							}
+							
+						}
+						else {
+							index_alive_enemies.clear();
+							for (int i = 0; i < (int)battle_enemies.size(); i++) {
+								if (battle_enemies[i].is_alive()) {
+									index_alive_enemies.push_back(i);
+								}
+							}
+							if (index_alive_enemies.size() == 1) {
+								index_to_use = index_alive_enemies[0];
+							}
+							else if (index_alive_enemies.size() > 1) {
+								int sel = 0;
+								int n = (int)index_alive_enemies.size();
+	
+								while (1) {
+									draw_enemies(battle_enemies, battle_window, index_alive_enemies[sel]);
+									wrefresh(battle_window);
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "Target: %s", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
+									wrefresh(textbox);
+	
+									ch = getch();
+									if (ch == KEY_LEFT) {
+										sel = (sel - 1 + n) % n;
+									}
+									else if (ch == KEY_RIGHT) {
+										sel = (sel + 1) % n;
+									}
+									else if (ch == '\n') {
+										index_to_use = sel;
+										if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::HP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_hp()) {
+											party[actor.index].take_nonlethal_damage(party[actor.index].get_abilities()[selected_skill].cost);					
+											break;
+										}
+										else if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::MP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_mp()) {
+											party[actor.index].use_mp(party[actor.index].get_abilities()[selected_skill].cost);
+											break;
+										}
+										else {
+											wclear(textbox);
+											box(textbox, 0, 0);
+											mvwprintw(textbox, 2, 2, "Not enough resources.");
+											wait_input();
+											wrefresh(textbox);
+											continue;
+										}	
+									}
+								}
+							}
+						}
+					}
+
+					draw_player_team_status(party, party_status, index_to_use);
+					// test spell
+					wclear(textbox);
+					box(textbox, 0, 0);
+					mvwprintw(textbox, 2, 2, "%s used %s!", party[actor.index].get_name().c_str(), party[actor.index].get_abilities()[selected_skill].name.c_str());
+					wrefresh(textbox);
+					wait_input();
 					
 					// check ability type
 					switch (skill.type) {
 						case AbilityType::HEALING:
+							healing_skill(textbox, skill, index_to_use, actor.index);
 							break;
 						case AbilityType::REVIVE:
 							break;
@@ -306,13 +387,7 @@ void battle(std::vector<Enemy> battle_enemies) {
 							// can't use them
 							break;
 					}
-					draw_player_team_status(party, party_status, index_to_use);
-					// test spell
-					wclear(textbox);
-					box(textbox, 0, 0);
-					mvwprintw(textbox, 2, 2, "%s used %s!", party[actor.index].get_name().c_str(), party[actor.index].get_abilities()[selected_skill].name.c_str());
-					wrefresh(textbox);
-					wait_input();
+					
 					
 					
 				}
@@ -561,3 +636,45 @@ int gun_attack_power(const Character& attacker) {
 
 	return std::max(0, atk);
 }
+
+void healing_skill(WINDOW* textbox, Ability skill, int index_to_use, int actor_index) {
+	int healing = skill.ability_damage + party[actor_index].get_current_magic_attack();
+	if (index_to_use == -1) {
+		for (Character& chara : party) {
+			if (chara.is_alive()) {
+				chara.heal(healing);
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "%s healed %s for %d HP.", party[actor_index].get_name().c_str(), chara.get_name().c_str(), healing); 
+				wrefresh(textbox);
+				wait_input();
+			}
+			else {
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "%s cannot be healed.", chara.get_name().c_str()); 
+				wrefresh(textbox);
+				wait_input();
+			}
+		}
+	}
+	else {
+		if (party[index_to_use].is_alive()) {
+			party[index_to_use].heal(healing);
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "%s healed %s for %d HP.", party[actor_index].get_name().c_str(), party[index_to_use].get_name().c_str(), healing); 
+			wrefresh(textbox);
+			wait_input();
+		}
+		else {
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "%s cannot be healed.", party[index_to_use].get_name().c_str()); 
+			wrefresh(textbox);
+			wait_input();
+		}
+		
+	}
+}
+
