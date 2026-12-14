@@ -374,12 +374,16 @@ void battle(std::vector<Enemy> battle_enemies) {
 							healing_skill(textbox, skill, index_to_use, actor.index);
 							break;
 						case AbilityType::REVIVE:
+							revive_skill(textbox, skill, index_to_use, actor.index);
 							break;
 						case AbilityType::CURE_STATUS:
+							cure_status_skill(textbox, skill, index_to_use);
 							break;
 						case AbilityType::PUT_STATUS:
+							put_status_skill(textbox, skill, index_to_use, battle_enemies);
 							break;
 						case AbilityType::DAMAGING:
+							damaging_skill_to_enemy(textbox, skill, index_to_use, actor.index, battle_enemies);
 							break;
 						case AbilityType::BUFF:
 							break;
@@ -678,3 +682,217 @@ void healing_skill(WINDOW* textbox, Ability skill, int index_to_use, int actor_i
 	}
 }
 
+void revive_skill(WINDOW* textbox, Ability skill, int index_to_use, int actor_index) {
+	if (index_to_use == -1) {
+		for (Character& chara : party) {
+			if (!chara.is_alive()) {
+				chara.heal(skill.ability_damage);
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "%s was revived!", chara.get_name().c_str());
+				wrefresh(textbox);
+				wait_input();
+			}
+			else {
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "%s cannot be revived.", chara.get_name().c_str()); 
+				wrefresh(textbox);
+				wait_input();
+			}
+		}
+	}
+	else {
+		if (!party[index_to_use].is_alive()) {
+			party[index_to_use].heal(skill.ability_damage);
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "%s was revived!", party[index_to_use].get_name().c_str());
+			wrefresh(textbox);
+			wait_input();
+		}
+		else {
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "%s cannot be revived.", party[index_to_use].get_name().c_str());
+			wrefresh(textbox);
+			wait_input();
+		}
+	}
+}
+
+void cure_status_skill(WINDOW* textbox, Ability skill, int index_to_use) {
+	std::string status;
+	switch (skill.status) {
+		case AbilityStatus::POISON:
+			status = "Poison";
+			break;
+		case AbilityStatus::PARALYSIS:
+			status = "Paralysis";
+			break;
+		case AbilityStatus::SLEEP:
+			status = "Sleep";
+			break;
+		case AbilityStatus::CHARM:
+			status = "Charm";
+			break;
+		case AbilityStatus::MUTE:
+			status = "Mute";
+			break;
+	}
+	if (index_to_use == -1) {
+		for (Character& chara : party) {
+			if (status == chara.get_status()) {
+				chara.set_status("Normal");
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "%s was cured!", chara.get_name().c_str());
+				wrefresh(textbox);
+				wait_input();
+			}
+			else {
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "%s cannot be cured.", chara.get_name().c_str()); 
+				wrefresh(textbox);
+				wait_input();
+			}
+			
+		}
+	}
+	else {
+		if (status == party[index_to_use].get_status()) {
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "%s was cured!", party[index_to_use].get_name().c_str());
+			wrefresh(textbox);
+			wait_input();
+		}
+		else {
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "%s cannot be cured.", party[index_to_use].get_name().c_str());
+			wrefresh(textbox);
+			wait_input();
+		}
+	}
+}
+
+void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vector<Enemy> battle_enemies) {
+	std::string status;
+	switch (skill.status) {
+		case AbilityStatus::POISON:
+			status = "Poison";
+			break;
+		case AbilityStatus::PARALYSIS:
+			status = "Paralysis";
+			break;
+		case AbilityStatus::SLEEP:
+			status = "Sleep";
+			break;
+		case AbilityStatus::CHARM:
+			status = "Charm";
+			break;
+		case AbilityStatus::MUTE:
+			status = "Mute";
+			break;
+	}
+	if (index_to_use == -1) {
+		for (Enemy& enemy : battle_enemies) {
+			if (enemy.is_alive() && enemy.get_status() == "Normal" && gen() % 100 <= skill.accuracy) {
+				enemy.set_status(status);
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "%s was affected by %s!", enemy.get_name().c_str(), status.c_str());
+				wrefresh(textbox);
+				wait_input();
+			}
+			else {
+				if (enemy.is_alive()) {
+					wclear(textbox);
+					box(textbox, 0, 0);
+					mvwprintw(textbox, 2, 2, "%s wasn't affected.", enemy.get_name().c_str());
+					wrefresh(textbox);
+					wait_input();
+				}
+			}
+		}
+	}
+	else {
+		if (battle_enemies[index_to_use].is_alive() && battle_enemies[index_to_use].get_status() == "Normal" && gen()%100 <= skill.accuracy) {
+			battle_enemies[index_to_use].set_status(status);
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "%s was affected by %s!", battle_enemies[index_to_use].get_name().c_str(), status.c_str());
+			wrefresh(textbox);
+			wait_input();
+		}
+		else {
+			if (battle_enemies[index_to_use].is_alive()) {
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "%s wasn't affected.", battle_enemies[index_to_use].get_name().c_str());
+				wrefresh(textbox);
+				wait_input();
+			}
+		}
+	}
+}
+
+void damaging_skill_to_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy> battle_enemies) {
+	bool hit = gen() % 100 <= skill.accuracy;
+	bool crit = gen() % 100 <= skill.crit_chance;
+	for (int i = 0; i < skill.hits; i++) {
+		if (index_to_use == -1) {
+			for (Enemy& enemy : battle_enemies) {
+				if (!enemy.is_alive()) {
+					continue;
+				}
+				int atk_stat = get_atk_stat(skill, actor_index);
+				int def_stat;
+				if (skill.defending_stat == DefendingStat::DEF) {
+					def_stat = enemy.get_current_defense();
+				}
+				else {
+					def_stat = enemy.get_current_magic_resistance();
+				}
+				int damage = std::max(0, skill.ability_damage + atk_stat - def_stat);
+				if (hit) {
+					if (crit) {
+						wclear(textbox);
+						box(textbox, 0, 0);
+						mvwprintw(textbox, 2, 2, "It's a critical hit!");
+						wrefresh(textbox);
+						wait_input();
+						damage = damage * 2;
+						// TODO: AILMENT, ABILITY ELEMENT, SINGLE HIT, ECC.
+					}
+				}
+				
+			}
+		}
+	}
+}
+
+int get_atk_stat(Ability skill, int actor_index) {
+	switch (skill.attacking_stat) {
+		case AttackingStat::HP:
+			return party[actor_index].get_hp();
+		case AttackingStat::MP:
+			return party[actor_index].get_mp();
+		case AttackingStat::ATK:
+			return party[actor_index].get_current_attack();
+		case AttackingStat::DEF:
+			return party[actor_index].get_current_defense();
+		case AttackingStat::MAG:
+			return party[actor_index].get_current_magic_attack();
+		case AttackingStat::RES:
+			return party[actor_index].get_current_magic_resistance();
+		case AttackingStat::SPD:
+			return party[actor_index].get_current_speed();
+		case AttackingStat::LCK:
+			return party[actor_index].get_current_luck();
+		default:
+			return 0;
+	}
+}

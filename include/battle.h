@@ -28,8 +28,12 @@ int melee_attack_power(const Character& attacker);
 int gun_attack_power(const Character& attacker);
 void healing_skill(WINDOW* textbox, Ability skill, int index_to_use, int actor_index);
 void healing_skill_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy> battle_enemies);
+void revive_skill(WINDOW* textbox, Ability skill, int index_to_use, int actor_index);
+void cure_status_skill(WINDOW* textbox, Ability skill, int index_to_use);
+void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vector<Enemy> battle_enemies);
+void damaging_skill_to_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy> battle_enemies);
 
 bool check_team_loss();
 bool check_enemy_loss(std::vector<Enemy> battle_enemies);
-
+int get_atk_stat(Ability skill, int actor_index);
 extern std::mt19937 gen;
