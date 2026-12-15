@@ -3,6 +3,9 @@
 #include <string>
 #include <vector>
 
+inline constexpr int MAX_BUFF_STAGES = 5;
+inline constexpr int BUFF_STAGE_PCT = 40; 
+
 enum class AbilityType {
 	HEALING, REVIVE, CURE_STATUS, PUT_STATUS, DAMAGING, BUFF, UTILITIES
 };
@@ -55,6 +58,7 @@ struct Ability {
 	AttackingStat attacking_stat = AttackingStat::ATK;
 	DefendingStat defending_stat = DefendingStat::DEF;
 	bool usable_outside_battle = false;
+	// stadiums: +1, +2, ecc.
 	int buff_atk = 0;
 	int buff_def = 0;
 	int buff_mag = 0;
@@ -250,31 +254,31 @@ inline std::vector<Ability> ability_db = {
         .id = 50, .name = "Tarukaja", .desc = "Raises party Attack in battle.",
         .type = AbilityType::BUFF, .target_number = AbilityTargetNumber::ALL, .target_type = AbilityTargetType::PLAYER,
         .ability_damage = 0, .cost_type = AbilityCost::MP, .cost = 8,
-        .buff_atk = 5
+        .buff_atk = 1
     },
     {
         .id = 51, .name = "Rakukaja", .desc = "Raises party Defense in battle.",
         .type = AbilityType::BUFF, .target_number = AbilityTargetNumber::ALL, .target_type = AbilityTargetType::PLAYER,
         .ability_damage = 0, .cost_type = AbilityCost::MP, .cost = 8,
-        .buff_def = 5
+        .buff_def = 1
     },
     {
         .id = 52, .name = "Sukukaja", .desc = "Raises party Speed in battle.",
         .type = AbilityType::BUFF, .target_number = AbilityTargetNumber::ALL, .target_type = AbilityTargetType::PLAYER,
         .ability_damage = 0, .cost_type = AbilityCost::MP, .cost = 8,
-        .buff_spd = 5
+        .buff_spd = 1
     },
     {
         .id = 53, .name = "Tarunda", .desc = "Lowers all enemies' Attack.",
         .type = AbilityType::BUFF, .target_number = AbilityTargetNumber::ALL, .target_type = AbilityTargetType::ENEMY,
         .ability_damage = 0, .cost_type = AbilityCost::MP, .cost = 8,
-        .buff_atk = -5
+        .buff_atk = -1
     },
     {
         .id = 54, .name = "Rakunda", .desc = "Lowers all enemies' Defense.",
         .type = AbilityType::BUFF, .target_number = AbilityTargetNumber::ALL, .target_type = AbilityTargetType::ENEMY,
         .ability_damage = 0, .cost_type = AbilityCost::MP, .cost = 8,
-        .buff_def = -5
+        .buff_def = -1
     },
 
     // --- UTILITIES (60+) ---

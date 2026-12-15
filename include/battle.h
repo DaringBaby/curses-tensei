@@ -14,8 +14,9 @@ struct TurnActor {
 	int spd;	
 };
 
+
 void start_battle();
-void battle(std::vector<Enemy> battle_enemies);
+void battle(std::vector<Enemy>& battle_enemies);
 std::vector<TurnActor> get_turn_order(std::vector<Enemy> battle_enemies);
 void wait_input();
 void set_battle_textbox(WINDOW* textbox, std::string text);
@@ -30,9 +31,11 @@ void healing_skill(WINDOW* textbox, Ability skill, int index_to_use, int actor_i
 void healing_skill_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy> battle_enemies);
 void revive_skill(WINDOW* textbox, Ability skill, int index_to_use, int actor_index);
 void cure_status_skill(WINDOW* textbox, Ability skill, int index_to_use);
-void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vector<Enemy> battle_enemies);
-void damaging_skill_to_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy> battle_enemies);
-
+void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vector<Enemy>& battle_enemies);
+void damaging_skill_to_single_enemy(WINDOW* textbox, const Ability& skill, int actor_index, Enemy& enemy);
+void damaging_skill_to_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy>& battle_enemies);
+void buff_skill_player(WINDOW* textbox, Ability skill, int index_to_use);
+void buff_skill_enemy(WINDOW* textbox, Ability skill, int index_to_use, std::vector<Enemy>& battle_enemies);
 bool check_team_loss();
 bool check_enemy_loss(std::vector<Enemy> battle_enemies);
 int get_atk_stat(Ability skill, int actor_index);

@@ -36,6 +36,13 @@ private:
     int current_speed;
     int current_luck;
 
+	int buff_attack_stages = 0;
+    int buff_defense_stages = 0;
+    int buff_magic_attack_stages = 0;
+    int buff_magic_resistance_stages = 0;
+    int buff_speed_stages = 0;
+    int buff_luck_stages = 0;
+
     int exp_reward;
     int money_reward;
     int drop_item_id;
@@ -107,12 +114,53 @@ public:
         return true;
     }
 
-    void modify_attack(int delta) { current_attack = std::max(1, current_attack + delta); }
-    void modify_defense(int delta) { current_defense = std::max(1, current_defense + delta); }
-    void modify_magic_attack(int delta) { current_magic_attack = std::max(1, current_magic_attack + delta); }
-    void modify_magic_resistance(int delta) { current_magic_resistance = std::max(1, current_magic_resistance + delta); }
-    void modify_speed(int delta) { current_speed = std::max(1, current_speed + delta); }
-    void modify_luck(int delta) { current_luck = std::max(1, current_luck + delta); }
+    static int clamp_stages(int stages) {
+        return std::clamp(stages, -MAX_BUFF_STAGES, MAX_BUFF_STAGES);
+    }
+
+    static int apply_stages(int base, int stages) {
+        return std::max(1, base + base * stages * BUFF_STAGE_PCT / 100);
+    }
+
+    void modify_attack(int stages) {
+        buff_attack_stages = clamp_stages(buff_attack_stages + stages);
+        recalc_combat_stats();
+    }
+    void modify_defense(int stages) {
+        buff_defense_stages = clamp_stages(buff_defense_stages + stages);
+        recalc_combat_stats();
+    }
+    void modify_magic_attack(int stages) {
+        buff_magic_attack_stages = clamp_stages(buff_magic_attack_stages + stages);
+        recalc_combat_stats();
+    }
+    void modify_magic_resistance(int stages) {
+        buff_magic_resistance_stages = clamp_stages(buff_magic_resistance_stages + stages);
+        recalc_combat_stats();
+    }
+    void modify_speed(int stages) {
+        buff_speed_stages = clamp_stages(buff_speed_stages + stages);
+        recalc_combat_stats();
+    }
+    void modify_luck(int stages) {
+        buff_luck_stages = clamp_stages(buff_luck_stages + stages);
+        recalc_combat_stats();
+    }
+
+    void recalc_combat_stats() {
+        current_attack           = apply_stages(attack, buff_attack_stages);
+        current_defense          = apply_stages(defense, buff_defense_stages);
+        current_magic_attack     = apply_stages(magic_attack, buff_magic_attack_stages);
+        current_magic_resistance = apply_stages(magic_resistance, buff_magic_resistance_stages);
+        current_speed            = apply_stages(speed, buff_speed_stages);
+        current_luck             = apply_stages(luck, buff_luck_stages);
+    }
+
+    void reset_combat_stats() {
+        buff_attack_stages = buff_defense_stages = buff_magic_attack_stages = 0;
+        buff_magic_resistance_stages = buff_speed_stages = buff_luck_stages = 0;
+        recalc_combat_stats();
+    }
 };
 
 inline std::vector<Enemy> enemy_db = {

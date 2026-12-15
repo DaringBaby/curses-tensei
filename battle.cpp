@@ -7,7 +7,7 @@ void start_battle() {
 	battle(battle_enemies);
 }
 
-void battle(std::vector<Enemy> battle_enemies) {
+void battle(std::vector<Enemy>& battle_enemies) {
 	WINDOW* battle_window = newwin(GAME_HEIGHT, GAME_WIDTH, 0, 25);
 	WINDOW* textbox = newwin(TEXTBOX_HEIGHT, TEXTBOX_WIDTH, 24, 25);
 	WINDOW* battle_action = newwin(BATTLE_ACTION_HEIGHT, BATTLE_ACTION_WIDTH, 21, 1);
@@ -386,6 +386,12 @@ void battle(std::vector<Enemy> battle_enemies) {
 							damaging_skill_to_enemy(textbox, skill, index_to_use, actor.index, battle_enemies);
 							break;
 						case AbilityType::BUFF:
+							if (skill.target_type == AbilityTargetType::PLAYER) {
+								buff_skill_player(textbox, skill, index_to_use);
+							}
+							else {
+								buff_skill_enemy(textbox, skill, index_to_use, battle_enemies);
+							}
 							break;
 						case AbilityType::UTILITIES:
 							// can't use them
@@ -433,11 +439,15 @@ void battle(std::vector<Enemy> battle_enemies) {
 				battle_choice = 0;
 				for (auto& member : party) {
 					member.heal(1);
+					member.reset_combat_stats();
 				}
 				return;
 			};
 			if (check_enemy_loss(battle_enemies)) {
 				// TODO: win 
+				for (auto& member : party) {
+					member.reset_combat_stats();
+				}
 				wclear(textbox);
 				box(textbox, 0, 0);
 				mvwprintw(textbox, 2, 2, "You won!");
@@ -778,7 +788,7 @@ void cure_status_skill(WINDOW* textbox, Ability skill, int index_to_use) {
 	}
 }
 
-void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vector<Enemy> battle_enemies) {
+void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vector<Enemy>& battle_enemies) {
 	std::string status;
 	switch (skill.status) {
 		case AbilityStatus::POISON:
@@ -839,40 +849,106 @@ void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vec
 	}
 }
 
-void damaging_skill_to_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy> battle_enemies) {
-	bool hit = gen() % 100 <= skill.accuracy;
-	bool crit = gen() % 100 <= skill.crit_chance;
+void damaging_skill_to_enemy(WINDOW* textbox, Ability skill, int index_to_use, int actor_index, std::vector<Enemy>& battle_enemies) {
 	for (int i = 0; i < skill.hits; i++) {
 		if (index_to_use == -1) {
 			for (Enemy& enemy : battle_enemies) {
-				if (!enemy.is_alive()) {
-					continue;
-				}
-				int atk_stat = get_atk_stat(skill, actor_index);
-				int def_stat;
-				if (skill.defending_stat == DefendingStat::DEF) {
-					def_stat = enemy.get_current_defense();
-				}
-				else {
-					def_stat = enemy.get_current_magic_resistance();
-				}
-				int damage = std::max(0, skill.ability_damage + atk_stat - def_stat);
-				if (hit) {
-					if (crit) {
-						wclear(textbox);
-						box(textbox, 0, 0);
-						mvwprintw(textbox, 2, 2, "It's a critical hit!");
-						wrefresh(textbox);
-						wait_input();
-						damage = damage * 2;
-						// TODO: AILMENT, ABILITY ELEMENT, SINGLE HIT, ECC.
-					}
-				}
-				
+				damaging_skill_to_single_enemy(textbox, skill, actor_index, enemy);
 			}
+		}
+		else {
+			damaging_skill_to_single_enemy(textbox, skill, actor_index, battle_enemies[index_to_use]);
 		}
 	}
 }
+
+void damaging_skill_to_single_enemy(WINDOW* textbox, const Ability& skill, int actor_index, Enemy& enemy) {
+	if (!enemy.is_alive()) {
+		return;
+	}
+	bool hit = gen() % 100 <= skill.accuracy;
+	bool crit = gen() % 100 <= skill.crit_chance;
+	if (hit) {
+		int atk_stat = get_atk_stat(skill, actor_index);
+		int def_stat;
+		if (skill.defending_stat == DefendingStat::DEF) {
+			def_stat = enemy.get_current_defense();
+		}
+		else {
+			def_stat = enemy.get_current_magic_resistance();
+		}
+		int damage = std::max(0, skill.ability_damage + atk_stat - def_stat);
+		
+		if (crit) {
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "It's a critical hit!");
+			wrefresh(textbox);
+			wait_input();
+			damage = damage * 2;
+			}
+		Affinity aff = enemy.get_affinity(skill.element);
+		if (aff == Affinity::WEAK) {
+			damage = damage * 2;
+		}
+		else if (aff == Affinity::RESIST) {
+			damage = damage / 2;
+		}
+
+		wclear(textbox);
+		box(textbox, 0, 0);
+		mvwprintw(textbox, 2, 2, "%s took %d damage!", enemy.get_name().c_str(), damage);
+		wrefresh(textbox);
+		wait_input();
+		enemy.take_damage(damage);
+
+		if (!enemy.is_alive()) {
+			wclear(textbox);
+			box(textbox, 0, 0);
+			mvwprintw(textbox, 2, 2, "%s was defeated!", enemy.get_name().c_str());
+			wrefresh(textbox);
+			wait_input();
+		}
+		else {
+			if (skill.status != AbilityStatus::NONE) {
+				std::string status;
+				switch (skill.status) {
+					case AbilityStatus::POISON:
+						status = "Poison";
+						break;
+					case AbilityStatus::PARALYSIS:
+						status = "Paralysis";
+						break;
+					case AbilityStatus::SLEEP:
+						status = "Sleep";
+						break;
+					case AbilityStatus::CHARM:
+						status = "Charm";
+						break;
+					case AbilityStatus::MUTE:
+						status = "Mute";
+						break;
+				}
+				if (gen() % 100 <= skill.status_chance) {
+					enemy.set_status(status);
+					wclear(textbox);
+					box(textbox, 0, 0);
+					mvwprintw(textbox, 2, 2, "%s was affected by %s!", enemy.get_name().c_str(), status.c_str());
+					wrefresh(textbox);
+					wait_input();
+				}
+			}
+		}
+	}
+	else {
+		wclear(textbox);
+		box(textbox, 0, 0);
+		mvwprintw(textbox, 2, 2, "%s avoided the attack!", enemy.get_name().c_str());
+		wrefresh(textbox);
+		wait_input();
+	}
+}
+
 
 int get_atk_stat(Ability skill, int actor_index) {
 	switch (skill.attacking_stat) {
@@ -896,3 +972,85 @@ int get_atk_stat(Ability skill, int actor_index) {
 			return 0;
 	}
 }
+
+template <typename T>
+void apply_buff_deltas(T& target, const Ability& skill) {
+    if (skill.buff_atk != 0) target.modify_attack(skill.buff_atk);
+    if (skill.buff_def != 0) target.modify_defense(skill.buff_def);
+    if (skill.buff_mag != 0) target.modify_magic_attack(skill.buff_mag);
+    if (skill.buff_res != 0) target.modify_magic_resistance(skill.buff_res);
+    if (skill.buff_spd != 0) target.modify_speed(skill.buff_spd);
+}
+
+bool buff_is_positive(const Ability& skill) {
+    if (skill.buff_atk != 0) return skill.buff_atk > 0;
+    if (skill.buff_def != 0) return skill.buff_def > 0;
+    if (skill.buff_mag != 0) return skill.buff_mag > 0;
+    if (skill.buff_res != 0) return skill.buff_res > 0;
+    if (skill.buff_spd != 0) return skill.buff_spd > 0;
+    return true;
+}
+
+std::string buff_effect_text(const Ability& skill) {
+    std::string out;
+    auto add = [&](const char* n) {
+        if (!out.empty()) out += " and ";
+        out += n;
+    };
+    if (skill.buff_atk != 0) add("Attack");
+    if (skill.buff_def != 0) add("Defense");
+    if (skill.buff_mag != 0) add("Magic");
+    if (skill.buff_res != 0) add("Resistance");
+    if (skill.buff_spd != 0) add("Speed");
+    return out;
+}
+
+
+void buff_skill_player(WINDOW* textbox, Ability skill, int index_to_use) {
+    auto apply_to = [&](Character& target) {
+        if (!target.is_alive()) {
+        	return;
+        }
+        apply_buff_deltas(target, skill);
+        wclear(textbox);
+        box(textbox, 0, 0);
+        mvwprintw(textbox, 2, 2, "%s's %s %s!", target.get_name().c_str(), buff_effect_text(skill).c_str(), buff_is_positive(skill) ? "rose" : "fell");
+        wrefresh(textbox);
+        wait_input();
+    };
+
+    if (index_to_use == -1) {
+        for (Character& member : party) {
+        	apply_to(member);
+        }
+    }
+    else {
+        apply_to(party[index_to_use]);
+    }
+}
+
+void buff_skill_enemy(WINDOW* textbox, Ability skill, int index_to_use, std::vector<Enemy>& battle_enemies) {
+    auto apply_to = [&](Enemy& target) {
+	    if (!target.is_alive()) {
+	    	return;
+	    }
+	    apply_buff_deltas(target, skill);
+	    wclear(textbox);
+	    box(textbox, 0, 0);
+	    mvwprintw(textbox, 2, 2, "%s's %s %s!", target.get_name().c_str(), buff_effect_text(skill).c_str(), buff_is_positive(skill) ? "rose" : "fell");
+	    wrefresh(textbox);
+	    wait_input();
+    };
+
+    if (index_to_use == -1) {
+        for (Enemy& enemy : battle_enemies) 
+        {
+       		apply_to(enemy);
+        }
+    }
+    else {
+        apply_to(battle_enemies[index_to_use]);
+    }
+}
+
+
