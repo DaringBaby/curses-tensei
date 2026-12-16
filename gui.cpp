@@ -210,6 +210,7 @@ void use_item_on_char(bool all) {
 
 void show_item_description(WINDOW* textbox) {
     wclear(textbox);
+    box(textbox, 0, 0);
     Item item = get_item_by_id(inventory[selected].item_id);
     mvwprintw(textbox, 1, 2, item.desc.c_str());
     wrefresh(textbox);

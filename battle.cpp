@@ -195,6 +195,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 						}
 						break;
 					case 2:
+					{
 					// TODO: skills
 					if (party[actor.index].get_status() == "Charm") {
 						wclear(textbox);
@@ -396,10 +397,366 @@ void battle(std::vector<Enemy>& battle_enemies) {
 						case AbilityType::UTILITIES:
 							// can't use them
 							break;
+						}
+					break;
 					}
+				case 3:
+					// select item
+					selected = 0;
+					page_offset = 1;
+					while (1) {
+						show_item_description(textbox);
+						draw_inventory(inventory_win);
+						ch = getch();
+						if (ch == KEY_UP && selected > item_per_page * (page_offset-1)) {
+			                selected--;
+			            }
+			            else if (ch == KEY_DOWN && selected < inventory.size()-1 && selected < (page_offset * item_per_page)-1) {
+			                selected++;
+			            }
+			            else if (ch == 'z' && page_offset > 1) {
+			                page_offset--;
+			                selected = (item_per_page * page_offset) - 1;
+			            }
+			            else if (ch == 'x' && page_offset < max_item_page) {
+			                page_offset++;
+			                selected = (item_per_page * (page_offset-1));
+			            }
+			            else if (ch == '\n' && get_item_by_id(inventory[selected].item_id).activable_in_battle) {
+			                break;
+			            }
+					}
+					Item item = get_item_by_id(inventory[selected].item_id);
+					// check index to use (enemy selection)
+					int index_to_use;
+					if (item.target_number == TargetNumber::ALL) {
+						index_to_use = -1;
+					}
+					else {
+						if (item.target_type == TargetType::PLAYER) {
+							while (1) {
+								draw_player_team_status(party, party_status, index_to_use);
+								ch = getch();
+								if (ch == KEY_UP && index_to_use > 0) {
+									index_to_use--;
+								}
+								else if (ch == KEY_DOWN && index_to_use < party.size() - 1) {
+									index_to_use++;
+								}
+								if (ch == '\n') {
+									break;
+								}	
+							}
+							
+						}
+						else {
+							index_alive_enemies.clear();
+							for (int i = 0; i < (int)battle_enemies.size(); i++) {
+								if (battle_enemies[i].is_alive()) {
+									index_alive_enemies.push_back(i);
+								}
+							}
+							if (index_alive_enemies.size() == 1) {
+								index_to_use = index_alive_enemies[0];
+							}
+							else if (index_alive_enemies.size() > 1) {
+								int sel = 0;
+								int n = (int)index_alive_enemies.size();
+	
+								while (1) {
+									draw_enemies(battle_enemies, battle_window, index_alive_enemies[sel]);
+									wrefresh(battle_window);
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "Target: %s", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
+									wrefresh(textbox);
+	
+									ch = getch();
+									if (ch == KEY_LEFT) {
+										sel = (sel - 1 + n) % n;
+									}
+									else if (ch == KEY_RIGHT) {
+										sel = (sel + 1) % n;
+									}
+									else if (ch == '\n') {
+										break;	
+									}
+								}
+							}
+						}
+					}
+
+					// apply effects
+					switch (item.type) {
+						case ItemType::HEALING_HP:
+							if (index_to_use == -1) {
+								for (Character& member : party) {
+									if (member.is_alive()) {
+										member.heal(item.amount);
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s healed for %d HP!", member.get_name().c_str(), item.amount);
+										wrefresh(textbox);
+										wait_input();
+									}
+									else {
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s cannot be cured.", member.get_name().c_str());
+										wrefresh(textbox);
+										wait_input();
+									}
+								}
+							}
+							else {
+								Character& member = party[index_to_use];
+								if (member.is_alive()) {
+									member.heal(item.amount);
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s healed for %d HP!", member.get_name().c_str(), item.amount);
+									wrefresh(textbox);
+									wait_input();
+								}
+								else {
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s cannot be cured.", member.get_name().c_str());
+									wrefresh(textbox);
+									wait_input();
+								}
+							}
+							break;
+						case ItemType::HEALING_MP:
+							if (index_to_use == -1) {
+								for (Character& member : party) {
+									member.restore_mp(item.amount);
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s got %d MP back!", member.get_name().c_str(), item.amount);
+									wrefresh(textbox);
+									wait_input();
+								}
+							}
+							else {
+								Character& member = party[index_to_use];
+								member.restore_mp(item.amount);
+								wclear(textbox);
+								box(textbox, 0, 0);
+								mvwprintw(textbox, 2, 2, "%s got %d MP back!", member.get_name().c_str(), item.amount);
+								wrefresh(textbox);
+								wait_input();
+							}
+							break;
+						case ItemType::HEALING_BOTH:
+							if (index_to_use == -1) {
+								for (Character& member : party) {
+									if (member.is_alive()) {
+										member.heal(item.amount);
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s healed for %d HP!", member.get_name().c_str(), item.amount);
+										wrefresh(textbox);
+										wait_input();
+									}
+									member.restore_mp(item.amount);
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s got %d MP back!", member.get_name().c_str(), item.amount);
+									wrefresh(textbox);
+									wait_input();
+								}
+							}
+							else {
+								Character& member = party[index_to_use];
+								if (member.is_alive()) {
+									member.heal(item.amount);
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s healed for %d HP!", member.get_name().c_str(), item.amount);
+									wrefresh(textbox);
+									wait_input();
+								}
+								member.restore_mp(item.amount);
+								wclear(textbox);
+								box(textbox, 0, 0);
+								mvwprintw(textbox, 2, 2, "%s got %d MP back!", member.get_name().c_str(), item.amount);
+								wrefresh(textbox);
+								wait_input();
+							}
+							break;
+						case ItemType::REVIVE:
+							if (index_to_use == -1) {
+								for (Character& member : party) {
+									if (!member.is_alive()) {
+										member.heal(item.amount);
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s was revived!", member.get_name().c_str());
+										wrefresh(textbox);
+										wait_input();
+									}
+									else {
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s could not be revived.", member.get_name().c_str());
+										wrefresh(textbox);
+										wait_input();
+									}
+								}
+							}
+							else {
+								Character& member = party[index_to_use];
+								if (!member.is_alive()) {
+									member.heal(item.amount);
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s was revived!", member.get_name().c_str());
+									wrefresh(textbox);
+									wait_input();
+								}
+								else {
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s could not be revived.", member.get_name().c_str());
+									wrefresh(textbox);
+									wait_input();
+								}
+							}
+							break;
+						case ItemType::CURE_STATUS:
+							if (index_to_use == -1) {
+								for (Character& member : party) {
+									bool cured = false;
+									if (item.status == StatusEffect::NONE) {
+					                    member.set_status("Normal");
+					                    cured = true;
+					                } else if (item.status == StatusEffect::POISON && member.get_status() == "Poison") {
+					                    member.set_status("Normal");
+					                    cured = true;
+					                } else if (item.status == StatusEffect::PARALYSIS && member.get_status() == "Paralysis") {
+					                    member.set_status("Normal");
+					                    cured = true;
+					                } else if (item.status == StatusEffect::SLEEP && member.get_status() == "Sleep") {
+					                    member.set_status("Normal");
+					                    cured = true;
+					                } else if (item.status == StatusEffect::CHARM && member.get_status() == "Charm") {
+					                    member.set_status("Normal");
+					                    cured = true;
+					                } else if (item.status == StatusEffect::MUTE && member.get_status() == "Mute") {
+					                    member.set_status("Normal");
+					                    cured = true;
+					                }
+					                wclear(textbox);
+					                box(textbox, 0, 0);
+					                if (cured) {
+					                	mvwprintw(textbox, 2, 2, "%s was cured!", member.get_name().c_str());
+					                }
+					                else {
+					                	mvwprintw(textbox, 2, 2, "%s could not be cured.", member.get_name().c_str());
+					                }
+								}
+								
+							}
+							else {
+								Character& member = party[index_to_use];
+								bool cured = false;
+								if (item.status == StatusEffect::NONE) {
+				                    member.set_status("Normal");
+				                    cured = true;
+				                } else if (item.status == StatusEffect::POISON && member.get_status() == "Poison") {
+				                    member.set_status("Normal");
+				                    cured = true;
+				                } else if (item.status == StatusEffect::PARALYSIS && member.get_status() == "Paralysis") {
+				                    member.set_status("Normal");
+				                    cured = true;
+				                } else if (item.status == StatusEffect::SLEEP && member.get_status() == "Sleep") {
+				                    member.set_status("Normal");
+				                    cured = true;
+				                } else if (item.status == StatusEffect::CHARM && member.get_status() == "Charm") {
+				                    member.set_status("Normal");
+				                    cured = true;
+				                } else if (item.status == StatusEffect::MUTE && member.get_status() == "Mute") {
+				                    member.set_status("Normal");
+				                    cured = true;
+				                }
+				                wclear(textbox);
+				                box(textbox, 0, 0);
+				                if (cured) {
+				                	mvwprintw(textbox, 2, 2, "%s was cured!", member.get_name().c_str());
+				                }
+				                else {
+				                	mvwprintw(textbox, 2, 2, "%s could not be cured.", member.get_name().c_str());
+				                }
+				                wrefresh(textbox);
+				                wait_input();
+							}
+							break;
+						case ItemType::PUT_STATUS:
+							std::string status;
+							switch (item.status) {
+								case StatusEffect::POISON:
+									status = "Poison";
+									break;
+								case StatusEffect::PARALYSIS:
+									status = "Paralysis";
+									break;
+								case StatusEffect::SLEEP:
+									status = "Sleep";
+									break;
+								case StatusEffect::CHARM:
+									status = "Charm";
+									break;
+								case StatusEffect::MUTE:
+									status = "Mute";
+									break;
+							}
+							if (index_to_use == -1) {
+								for (Enemy& enemy : battle_enemies) {
+									if (enemy.is_alive() && enemy.get_status() == "Normal" && gen() % 4 < 3) {
+										enemy.set_status(status);
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s was afflicted by %s", enemy.get_name().c_str(), status.c_str());
+										wrefresh(textbox);
+										wait_input();
+									}
+									else {
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s couldn't be affected.", enemy.get_name().c_str());
+										wrefresh(textbox);
+										wait_input();
+									}
+								}
+							}
+							else {
+								Enemy& enemy = battle_enemies[index_to_use];
+								if (enemy.is_alive() && enemy.get_status() == "Normal" && gen() % 4 < 3) {
+									enemy.set_status(status);
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s was afflicted by %s", enemy.get_name().c_str(), status.c_str());
+									wrefresh(textbox);
+									wait_input();
+								}
+								else {
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s couldn't be affected.", enemy.get_name().c_str());
+									wrefresh(textbox);
+									wait_input();
+								}
+							}
+							break;
+						
+					}
+
+
 					
+					break;
 					
-					
+		
 				}
 				
 				if (party[actor.index].get_status() == "Poison") {
