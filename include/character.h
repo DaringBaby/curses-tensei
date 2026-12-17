@@ -21,6 +21,8 @@ private:
     int mp;
     int max_mp;
 
+	bool is_defending = false;
+
     int attack;
     int defense;
     int magic_attack;
@@ -73,6 +75,8 @@ public:
     int get_mp() const { return mp; }
     int get_max_mp() const { return max_mp; }
 
+	bool get_defending() const {return is_defending; }
+
     int get_attack() const { return attack; }
     int get_defense() const { return defense; }
     int get_magic_attack() const { return magic_attack; }
@@ -99,6 +103,8 @@ public:
 	
     void set_name(const std::string& new_name) { name = new_name; }
     void set_status(const std::string& new_status) { status = new_status; }
+
+	void set_defending(bool def) { is_defending = def; }
 
     void set_attack(int val) { attack = val; current_attack = val; }
     void set_defense(int val) { defense = val; current_defense = val; }
@@ -171,6 +177,7 @@ public:
     void reset_combat_stats() {
         buff_attack_stages = buff_defense_stages = buff_magic_attack_stages = 0;
         buff_magic_resistance_stages = buff_speed_stages = buff_luck_stages = 0;
+        is_defending = false;
         recalc_combat_stats();
     }
 
@@ -200,12 +207,15 @@ public:
         mp = std::min(max_mp, mp + amount);
     }
 
-    void gain_exp(int amount) {
+    bool gain_exp(int amount) {
+    	bool leveled = false;
         exp += amount;
         while (exp >= exp_to_next_level) {
             exp -= exp_to_next_level;
+            leveled = true;
             level_up();
         }
+        return leveled;
     }
 
     void level_up() {

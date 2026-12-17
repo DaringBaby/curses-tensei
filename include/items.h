@@ -1,5 +1,6 @@
 #pragma once
 #include "player_vars.h"
+#include "abilities.h"
 #include <string>
 #include <vector>
 
@@ -10,6 +11,7 @@ enum class ItemType {
 enum class EquipType {
     NONE, WEAPON, GUN, BULLET, HELMET, BODY, GLOVES, LEGS
 };
+
 
 enum class TargetNumber {
     SINGLE, ALL
@@ -33,6 +35,8 @@ struct Item {
     TargetNumber target_number = TargetNumber::SINGLE;
     TargetType target_type = TargetType::PLAYER;
     StatusEffect status = StatusEffect::NONE;
+
+	AbilityElement element = AbilityElement::ALMIGHTY;
 
     int amount = 0;
     bool activable_in_battle = false;

@@ -47,6 +47,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 				if (!party[actor.index].is_alive()) {
 					continue;
 				}
+				party[actor.index].set_defending(false);
 				draw_skill_menu(skills_win, textbox, actor.index);
 				battle_choice = 0;
 				do {
@@ -55,7 +56,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					// TODO: STATUS EFFECTS: POISON, PARALYSIS, SLEEP, CHARM, MUTE
 					if (party[actor.index].get_status() != "Normal") {
 						if (gen() % 4) {
-							mvwprintw(textbox, 2, 2, "%s recovered from %s!", party[actor.index].get_name().c_str(), party[actor.index].get_status());
+							mvwprintw(textbox, 2, 2, "%s recovered from %s!", party[actor.index].get_name().c_str(), party[actor.index].get_status().c_str());
 							wrefresh(textbox);
 							party[actor.index].set_status("Normal");
 							wait_input();
@@ -97,7 +98,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					// DA FARE IL SELETTORE DI NEMICI
 					case 0:					// ATTACK
 						if (party[actor.index].get_status() == "Charm") {
-							mvwprintw(textbox, 2, 2, "%s is Charmed!");
+							mvwprintw(textbox, 2, 2, "%s is Charmed!", party[actor.index].get_name().c_str());
 							wrefresh(textbox);
 							wait_input();
 							int rng = gen() % party.size();
@@ -338,7 +339,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 										sel = (sel + 1) % n;
 									}
 									else if (ch == '\n') {
-										index_to_use = sel;
+										index_to_use = index_alive_enemies[sel];
 										if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::HP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_hp()) {
 											party[actor.index].take_nonlethal_damage(party[actor.index].get_abilities()[selected_skill].cost);					
 											break;
@@ -401,6 +402,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					break;
 					}
 				case 3:
+					{
 					// select item
 					selected = 0;
 					page_offset = 1;
@@ -428,7 +430,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					}
 					Item item = get_item_by_id(inventory[selected].item_id);
 					// check index to use (enemy selection)
-					int index_to_use;
+					int index_to_use = 0;
 					if (item.target_number == TargetNumber::ALL) {
 						index_to_use = -1;
 					}
@@ -479,6 +481,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 										sel = (sel + 1) % n;
 									}
 									else if (ch == '\n') {
+										index_to_use = index_alive_enemies[sel];
 										break;	
 									}
 								}
@@ -693,6 +696,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 							}
 							break;
 						case ItemType::PUT_STATUS:
+						{
 							std::string status;
 							switch (item.status) {
 								case StatusEffect::POISON:
@@ -749,21 +753,192 @@ void battle(std::vector<Enemy>& battle_enemies) {
 								}
 							}
 							break;
-						
+						}
+						case ItemType::BUFF:
+							if (index_to_use == -1) {
+						        for (Character& member : party) {
+						            if (!member.is_alive()) {
+						                wclear(textbox);
+						                box(textbox, 0, 0);
+						                mvwprintw(textbox, 2, 2, "%s cannot be buffed.", member.get_name().c_str());
+						                wrefresh(textbox);
+						                wait_input();
+						                continue;
+						            }
+						            if (item.attack_boost != 0) {
+						                member.modify_attack(item.attack_boost);
+						            }
+						            if (item.defense_boost != 0) {
+						                member.modify_defense(item.defense_boost);
+						            }
+						            if (item.magic_attack_boost != 0) {
+						                member.modify_magic_attack(item.magic_attack_boost);
+						            }
+						            if (item.magic_resistance_boost != 0) {
+						                member.modify_magic_resistance(item.magic_resistance_boost);
+						            }
+						            if (item.speed_boost != 0) {
+						                member.modify_speed(item.speed_boost);
+						            }
+						            if (item.luck_boost != 0) {
+						                member.modify_luck(item.luck_boost);
+						            }
+						            wclear(textbox);
+						            box(textbox, 0, 0);
+						            mvwprintw(textbox, 2, 2, "%s's stats rose!", member.get_name().c_str());
+						            wrefresh(textbox);
+						            wait_input();
+						        }
+						    }
+						    else {
+						        Character& member = party[index_to_use];
+						        if (!member.is_alive()) {
+						            wclear(textbox);
+						            box(textbox, 0, 0);
+						            mvwprintw(textbox, 2, 2, "%s cannot be buffed.", member.get_name().c_str());
+						            wrefresh(textbox);
+						            wait_input();
+						        }
+						        else {
+						            if (item.attack_boost != 0) {
+						                member.modify_attack(item.attack_boost);
+						            }
+						            if (item.defense_boost != 0) {
+						                member.modify_defense(item.defense_boost);
+						            }
+						            if (item.magic_attack_boost != 0) {
+						                member.modify_magic_attack(item.magic_attack_boost);
+						            }
+						            if (item.magic_resistance_boost != 0) {
+						                member.modify_magic_resistance(item.magic_resistance_boost);
+						            }
+						            if (item.speed_boost != 0) {
+						                member.modify_speed(item.speed_boost);
+						            }
+						            if (item.luck_boost != 0) {
+						                member.modify_luck(item.luck_boost);
+						            }
+						            wclear(textbox);
+						            box(textbox, 0, 0);
+						            mvwprintw(textbox, 2, 2, "%s's stats rose!", member.get_name().c_str());
+						            wrefresh(textbox);
+						            wait_input();
+						        }
+						    }
+						    break;
+						case ItemType::DAMAGING:
+							if (index_to_use == -1) {
+								for (Enemy& enemy : battle_enemies) {
+									if (enemy.is_alive()) {
+										int damage = item.amount;
+										if (enemy.get_affinity(item.element) == Affinity::WEAK) {
+											damage = damage * 2;
+										}
+										else if (enemy.get_affinity(item.element) == Affinity::RESIST) {
+											damage = damage / 2;
+										}
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s took %d damage!", enemy.get_name().c_str(), damage);
+										wrefresh(textbox);
+										wait_input();
+										enemy.take_damage(damage);
+
+										if (!enemy.is_alive()) {
+											wclear(textbox);
+											box(textbox, 0, 0);
+											mvwprintw(textbox, 2, 2, "%s was defeated!", enemy.get_name().c_str());
+											wrefresh(textbox);
+											wait_input();
+										}
+									}
+								}
+							}
+							else {
+								Enemy& enemy = battle_enemies[index_to_use];
+								if (enemy.is_alive()) {
+									int damage = item.amount;
+									if (enemy.get_affinity(item.element) == Affinity::WEAK) {
+										damage = damage * 2;
+									}
+									else if (enemy.get_affinity(item.element) == Affinity::RESIST) {
+										damage = damage / 2;
+									}
+									wclear(textbox);
+									box(textbox, 0, 0);
+									mvwprintw(textbox, 2, 2, "%s took %d damage!", enemy.get_name().c_str(), damage);
+									wrefresh(textbox);
+									wait_input();
+									enemy.take_damage(damage);
+
+									if (!enemy.is_alive()) {
+										wclear(textbox);
+										box(textbox, 0, 0);
+										mvwprintw(textbox, 2, 2, "%s was defeated!", enemy.get_name().c_str());
+										wrefresh(textbox);
+										wait_input();
+									}
+								}
+							}
+							break;
+						}
+
+						use_item(item.id);
+						break;
+						}
+					case 4:
+						// defending
+						party[actor.index].set_defending(true);
+						wclear(textbox);
+						box(textbox, 0, 0);
+						mvwprintw(textbox, 2, 2, "%s prepares to defend!", party[actor.index].get_name().c_str());
+						wrefresh(textbox);
+						wait_input();
+						break;
+					case 5: {
+					    int party_spd = 0;
+					    int enemy_spd = 0;
+					    for (const auto& member : party) {
+					        if (member.is_alive()) {
+					            party_spd += member.get_current_speed();
+					        }
+					    }
+					    for (const auto& enemy : battle_enemies) {
+					        if (enemy.is_alive()) {
+					            enemy_spd += enemy.get_current_speed();
+					        }
+					    }
+					
+					    int chance = 50 + (party_spd - enemy_spd) * 3 + party[actor.index].get_current_luck();
+					    chance = std::clamp(chance, 10, 90);
+					
+					    if ((int)(gen() % 100) < chance) {
+					        for (auto& member : party) {
+					            member.reset_combat_stats();
+					        }
+					        wclear(textbox);
+					        box(textbox, 0, 0);
+					        mvwprintw(textbox, 2, 2, "You ran away!");
+					        wrefresh(textbox);
+					        wait_input();
+					        battle_choice = 0;
+					        return;
+					    }
+					
+					    wclear(textbox);
+					    box(textbox, 0, 0);
+					    mvwprintw(textbox, 2, 2, "Couldn't escape!");
+					    wrefresh(textbox);
+					    wait_input();
+					    break;
 					}
-
-
-					
-					break;
-					
-		
 				}
 				
 				if (party[actor.index].get_status() == "Poison") {
 					wait_input();
 					int hp_lost = party[actor.index].get_max_hp()/10;
 					party[actor.index].take_nonlethal_damage(hp_lost);
-					mvwprintw(textbox, 2, 2, "%s lost %d HP due to Poison.", party[actor.index].get_name(), hp_lost);
+					mvwprintw(textbox, 2, 2, "%s lost %d HP due to Poison.", party[actor.index].get_name().c_str(), hp_lost);
 					wrefresh(textbox);
 					wait_input();
 				}
@@ -801,15 +976,59 @@ void battle(std::vector<Enemy>& battle_enemies) {
 				return;
 			};
 			if (check_enemy_loss(battle_enemies)) {
-				// TODO: win 
 				for (auto& member : party) {
 					member.reset_combat_stats();
 				}
+				int enemy_gold = 0;
+				int enemy_exp = 0;
+				for (auto& enemy : battle_enemies) {
+					enemy_gold += enemy.get_money_reward();
+					enemy_exp += enemy.get_exp_reward();
+				}
 				wclear(textbox);
 				box(textbox, 0, 0);
-				mvwprintw(textbox, 2, 2, "You won!");
+				mvwprintw(textbox, 2, 2, "You won! ");
 				wrefresh(textbox);
 				wait_input();
+				
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "You gained %d gold.", enemy_gold);
+				wrefresh(textbox);
+				wait_input();
+
+				wclear(textbox);
+				box(textbox, 0, 0);
+				mvwprintw(textbox, 2, 2, "You gained %d exp points.", enemy_exp);
+				wrefresh(textbox);
+				wait_input();
+
+				money += enemy_gold;
+
+				for (auto& member : party) {
+					if (!member.is_alive()) {
+						continue;
+					}
+					if (member.gain_exp(enemy_exp)) {
+						wclear(textbox);
+						box(textbox, 0, 0);
+						mvwprintw(textbox, 2, 2, "%s leveled up!", member.get_name().c_str());
+						wrefresh(textbox);
+						wait_input();
+					}
+				}
+
+				for (auto& enemy : battle_enemies) {
+					if (enemy.get_drop_chance() != 0 && gen() % 100 < enemy.get_drop_chance()) {
+						add_item(enemy.get_drop_item_id(), 1);
+						wclear(textbox);
+						box(textbox, 0, 0);
+						mvwprintw(textbox, 2, 2, "%s dropped %s!", enemy.get_name().c_str(), get_item_by_id(enemy.get_drop_item_id()).name.c_str());
+						wrefresh(textbox);
+						wait_input();
+					}
+				}
+				
 				battle_choice = 0;
 				return;
 			};
@@ -888,6 +1107,9 @@ void normal_attack(const Character& attacker, Character& defender, WINDOW* textb
 	wclear(textbox);
 	box(textbox, 0, 0);
 	int damage = std::max(0, melee_attack_power(attacker) - defender.get_current_defense());
+	if (defender.get_defending()) {
+		damage = damage / 2;
+	}
 	mvwprintw(textbox, 2, 2, "%s dealt %d damage!", attacker.get_name().c_str(), damage);
 	defender.take_damage(damage);
 	wrefresh(textbox);
@@ -904,6 +1126,9 @@ void normal_attack(const Enemy& attacker, Character& defender, WINDOW* textbox) 
 	wclear(textbox);
 	box(textbox, 0, 0);
 	int damage = std::max(0, attacker.get_current_attack() - defender.get_current_defense());
+	if (defender.get_defending()) {
+		damage = damage / 2;
+	}
 	mvwprintw(textbox, 2, 2, "%s dealt %d damage!", attacker.get_name().c_str(), damage);
 	defender.take_damage(damage);
 	wrefresh(textbox);

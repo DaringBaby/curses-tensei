@@ -8,6 +8,8 @@ struct InventorySlot {
     int quantity;
 };
 
+inline int money = 0;
+
 inline std::vector<InventorySlot> inventory;
 inline std::vector<Character> party;
 inline void add_item(int item_id, int qty) {
