@@ -22,12 +22,15 @@ private:
     int mp;
     int max_mp;
 
+	bool is_defending = false;
+
     int attack;
     int defense;
     int magic_attack;
     int magic_resistance;
     int speed;
     int luck;
+
 
     int current_attack;
     int current_defense;
@@ -105,7 +108,10 @@ public:
     void set_status(const std::string& new_status) { status = new_status; }
 
     bool is_alive() const { return hp > 0; }
+	bool get_defending() {return is_defending; }
+	void set_defending(bool def) { is_defending = def; }
     void take_damage(int dmg) { hp = std::max(0, hp - dmg); }
+	void take_nonlethal_damage(int dmg) { hp = std::max(1, hp-dmg);}
     void heal(int amount) { hp = std::min(max_hp, hp + amount); }
 
     bool use_mp(int amount) {
