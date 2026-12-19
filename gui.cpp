@@ -59,6 +59,18 @@ void render_minimap(WINDOW *win, Player p) {
     wrefresh(win);
 }
 
+void draw_info(WINDOW* info, int steps) {
+	wclear(info);
+	box(info, 0, 0);
+	mvwprintw(info, 0, (PARTY_WIDTH - 4)/2, "INFO");
+	mvwprintw(info, 2, 2, "Money: %d", money);
+	mvwprintw(info, 4, 2, "Next Enc.: %d", steps);
+	mvwprintw(info, 6, 2, "Total Steps: %d", tot_steps);
+	mvwprintw(info, 8, 2, "Defeated: %d", enemies_defeated);
+	mvwprintw(info, 10, 2, "Game Overs: %d", game_overs);
+	wrefresh(info);
+}
+
 void draw_player_team_status(std::vector<Character> party, WINDOW* party_win) {
     for (int i = 0; i < party.size(); i++) {
         wattron(party_win, COLOR_PAIR(4) | A_BOLD);

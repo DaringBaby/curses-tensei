@@ -924,6 +924,11 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					        wrefresh(textbox);
 					        wait_input();
 					        battle_choice = 0;
+					        delwin(textbox);
+	        				delwin(battle_action);
+	        				delwin(party_status);
+	        				delwin(inventory_win);
+	        				delwin(skills_win);
 					        return;
 					    }
 					
@@ -1062,6 +1067,12 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					member.heal(1);
 					member.reset_combat_stats();
 				}
+				game_overs++;
+				delwin(textbox);
+				delwin(battle_action);
+				delwin(party_status);
+				delwin(inventory_win);
+				delwin(skills_win);
 				return;
 			};
 			if (check_enemy_loss(battle_enemies)) {
@@ -1071,6 +1082,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 				int enemy_gold = 0;
 				int enemy_exp = 0;
 				for (auto& enemy : battle_enemies) {
+					enemies_defeated++;
 					enemy_gold += enemy.get_money_reward();
 					enemy_exp += enemy.get_exp_reward();
 				}
@@ -1119,6 +1131,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 				}
 				
 				battle_choice = 0;
+				erase();
 				return;
 			};
 		}

@@ -56,22 +56,23 @@ int main(int argc, char** argv)
     // WINDOW* win3 = newwin(ITEM_HEIGHT, ITEM_WIDTH, 0, 77);
     WINDOW* game_win = newwin(GAME_HEIGHT, GAME_WIDTH, 0, 25);
     WINDOW* party_win = newwin(PARTY_HEIGHT, PARTY_WIDTH, 19, 1);
-    WINDOW* quests_win = newwin(QUESTS_HEIGHT, QUESTS_WIDTH, 16, 77);
+    WINDOW* info_win = newwin(QUESTS_HEIGHT, QUESTS_WIDTH, 16, 77);
     WINDOW* chara_status = newwin(STATUS_HEIGHT, STATUS_WIDTH, 1, 38);
 
     Player p = {1, 1, 1};
     int ch;
 
+	int steps_encounter = 15;
 
 
     box(game_win, 0, 0);
 
 
     party = create_random_party();
-	start_battle();
     while (1) {
         draw_player_team_status(party, party_win);
-        print_gui(win1, win2, party_win, quests_win);
+        print_gui(win1, win2, party_win, info_win);
+        draw_info(info_win, steps_encounter);
         render_view(game_win, p);
         render_minimap(map_win, p);
         // set_text(win1, "Hola! que tal");
@@ -122,16 +123,33 @@ int main(int argc, char** argv)
             if (ch == 'w' || ch == KEY_UP) {
                 nx += dx[p.dir];
                 ny += dy[p.dir];
+                steps_encounter--;
+                tot_steps++;
             } else if (ch == 's' || ch == KEY_DOWN) {
                 nx -= dx[p.dir];
                 ny -= dy[p.dir];
+                steps_encounter--;
+                tot_steps++;
             } else if (ch == 'a' || ch == KEY_LEFT) {
                 p.dir = (p.dir + 3) % 4; // gira a sinistra
             } else if (ch == 'd' || ch == KEY_RIGHT) {
                 p.dir = (p.dir + 1) % 4; // gira a destra
             }
+            if (steps_encounter == 0) {
+            	WINDOW *map_win  = newwin(MAP_H + 6, MAP_W * 2 + 4, 0, 77);
+           	    WINDOW* win1 = newwin(TEXTBOX_HEIGHT, TEXTBOX_WIDTH, 24, 25);
+           	    WINDOW* win2 = newwin(ITEM_HEIGHT, ITEM_WIDTH, 0, 1);
+           	    // WINDOW* win3 = newwin(ITEM_HEIGHT, ITEM_WIDTH, 0, 77);
+           	    WINDOW* game_win = newwin(GAME_HEIGHT, GAME_WIDTH, 0, 25);
+           	    WINDOW* party_win = newwin(PARTY_HEIGHT, PARTY_WIDTH, 19, 1);
+           	    WINDOW* info_win = newwin(QUESTS_HEIGHT, QUESTS_WIDTH, 16, 77);
+           	    WINDOW* chara_status = newwin(STATUS_HEIGHT, STATUS_WIDTH, 1, 38);
+            	erase();
+            	start_battle();
+            	steps_encounter = (gen() % 15) + 12;
+            }
             break;
-
+			
         case game_states::ITEM_MENU:
             if (ch == KEY_UP && selected > item_per_page * (page_offset-1)) {
                 selected--;
