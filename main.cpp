@@ -136,16 +136,11 @@ int main(int argc, char** argv)
                 p.dir = (p.dir + 1) % 4; // gira a destra
             }
             if (steps_encounter == 0) {
-            	WINDOW *map_win  = newwin(MAP_H + 6, MAP_W * 2 + 4, 0, 77);
-           	    WINDOW* win1 = newwin(TEXTBOX_HEIGHT, TEXTBOX_WIDTH, 24, 25);
-           	    WINDOW* win2 = newwin(ITEM_HEIGHT, ITEM_WIDTH, 0, 1);
-           	    // WINDOW* win3 = newwin(ITEM_HEIGHT, ITEM_WIDTH, 0, 77);
-           	    WINDOW* game_win = newwin(GAME_HEIGHT, GAME_WIDTH, 0, 25);
-           	    WINDOW* party_win = newwin(PARTY_HEIGHT, PARTY_WIDTH, 19, 1);
-           	    WINDOW* info_win = newwin(QUESTS_HEIGHT, QUESTS_WIDTH, 16, 77);
-           	    WINDOW* chara_status = newwin(STATUS_HEIGHT, STATUS_WIDTH, 1, 38);
             	erase();
+            	refresh();
             	start_battle();
+            	erase();
+            	refresh();
             	steps_encounter = (gen() % 15) + 12;
             }
             break;

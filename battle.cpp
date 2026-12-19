@@ -70,29 +70,32 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					wait_input();
 					continue;
 				}
-				do {
+				bool turn_done = false;
+				while (!turn_done) {
+					do {
+						wclear(textbox);
+						box(textbox, 0, 0);
+						// TODO: STATUS EFFECTS: POISON, PARALYSIS, SLEEP, CHARM, MUTE
+						mvwprintw(textbox, 2, 2, "What will %s do?", party[actor.index].get_name().c_str());
+						draw_battle_choices(battle_action, battle_choice);
+						wrefresh(textbox);
+						ch = getch();
+						// select action
+						if (ch == KEY_UP && battle_choice > 0) {
+							battle_choice--;
+						}
+						else if (ch == KEY_DOWN && battle_choice < 5) {
+							battle_choice++;
+						}
+						else if (ch == '\n') {
+							break;
+						}	
+					} while (ch != '\n');
 					wclear(textbox);
 					box(textbox, 0, 0);
-					// TODO: STATUS EFFECTS: POISON, PARALYSIS, SLEEP, CHARM, MUTE
-					mvwprintw(textbox, 2, 2, "What will %s do?", party[actor.index].get_name().c_str());
-					draw_battle_choices(battle_action, battle_choice);
-					wrefresh(textbox);
-					ch = getch();
-					// select action
-					if (ch == KEY_UP && battle_choice > 0) {
-						battle_choice--;
-					}
-					else if (ch == KEY_DOWN && battle_choice < 5) {
-						battle_choice++;
-					}
-					else if (ch == '\n') {
-						break;
-					}	
-				} while (ch != '\n');
-				wclear(textbox);
-				box(textbox, 0, 0);
-				std::vector<int> index_alive_enemies;
-				switch (battle_choice) {
+					std::vector<int> index_alive_enemies;
+					turn_done = true;
+					switch (battle_choice) {
 					case 0:					// ATTACK
 						if (party[actor.index].get_status() == "Charm") {
 							mvwprintw(textbox, 2, 2, "%s is Charmed!", party[actor.index].get_name().c_str());
@@ -120,12 +123,13 @@ void battle(std::vector<Enemy>& battle_enemies) {
 							int sel = 0;
 							int n = (int)index_alive_enemies.size();
 
+							bool cancelled = false;
 							while (true) {
 								draw_enemies(battle_enemies, battle_window, index_alive_enemies[sel]);
 								wrefresh(battle_window);
 								wclear(textbox);
 								box(textbox, 0, 0);
-								mvwprintw(textbox, 2, 2, "Target: %s", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
+								mvwprintw(textbox, 2, 2, "Target: %s (ESC to cancel)", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
 								wrefresh(textbox);
 
 								ch = getch();
@@ -135,10 +139,19 @@ void battle(std::vector<Enemy>& battle_enemies) {
 								else if (ch == KEY_RIGHT) {
 									sel = (sel + 1) % n;
 								}
+								else if (ch == 27) {
+									cancelled = true;
+									break;
+								}
 								else if (ch == '\n') {
 									normal_attack(party[actor.index], battle_enemies[index_alive_enemies[sel]], textbox);
 									break;
 								}
+							}
+							if (cancelled) {
+								battle_choice = 0;
+								turn_done = false;
+								break;
 							}
 						}
 						break;
@@ -170,12 +183,13 @@ void battle(std::vector<Enemy>& battle_enemies) {
 							int sel = 0;
 							int n = (int)index_alive_enemies.size();
 
+							bool cancelled = false;
 							while (true) {
 								draw_enemies(battle_enemies, battle_window, index_alive_enemies[sel]);
 								wrefresh(battle_window);
 								wclear(textbox);
 								box(textbox, 0, 0);
-								mvwprintw(textbox, 2, 2, "Target: %s", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
+								mvwprintw(textbox, 2, 2, "Target: %s (ESC to cancel)", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
 								wrefresh(textbox);
 
 								ch = getch();
@@ -185,10 +199,19 @@ void battle(std::vector<Enemy>& battle_enemies) {
 								else if (ch == KEY_RIGHT) {
 									sel = (sel + 1) % n;
 								}
+								else if (ch == 27) {
+									cancelled = true;
+									break;
+								}
 								else if (ch == '\n') {
 									gun_attack(party[actor.index], battle_enemies[index_alive_enemies[sel]], textbox);
 									break;
 								}
+							}
+							if (cancelled) {
+								battle_choice = 0;
+								turn_done = false;
+								break;
 							}
 						}
 						break;
@@ -216,6 +239,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 						continue;
 					}
 
+					bool cancelled = false;
 					selected_skill = 0;
 					while (1) {
 						// TODO: when you have no skill?
@@ -227,10 +251,19 @@ void battle(std::vector<Enemy>& battle_enemies) {
 						else if (ch == KEY_DOWN && selected_skill < party[actor.index].get_abilities().size()-1) {
 							selected_skill++;
 						}
+						else if (ch == 27) {
+							cancelled = true;
+							break;
+						}
 						if (ch == '\n') {
 							break;
 						}
 						
+					}
+					if (cancelled) {
+						battle_choice = 0;
+						turn_done = false;
+						break;
 					}
 					int index_to_use = 0;		// -1: ENTIRE PARTY, 0-3: actor.idx
 					Ability skill = party[actor.index].get_abilities()[selected_skill];
@@ -263,6 +296,10 @@ void battle(std::vector<Enemy>& battle_enemies) {
 								else if (ch == KEY_DOWN && index_to_use < party.size() - 1) {
 									index_to_use++;
 								}
+								else if (ch == 27) {
+									cancelled = true;
+									break;
+								}
 								if (ch == '\n') {
 									if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::HP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_hp()) {
 										party[actor.index].take_nonlethal_damage(party[actor.index].get_abilities()[selected_skill].cost);
@@ -282,6 +319,11 @@ void battle(std::vector<Enemy>& battle_enemies) {
 									}
 								}
 							}
+						if (cancelled) {
+						battle_choice = 0;
+						turn_done = false;
+						break;
+						}
 						}
 					}
 					else if (skill.target_type == AbilityTargetType::ENEMY) {
@@ -324,7 +366,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 									wrefresh(battle_window);
 									wclear(textbox);
 									box(textbox, 0, 0);
-									mvwprintw(textbox, 2, 2, "Target: %s", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
+									mvwprintw(textbox, 2, 2, "Target: %s (ESC to cancel)", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
 									wrefresh(textbox);
 	
 									ch = getch();
@@ -334,6 +376,10 @@ void battle(std::vector<Enemy>& battle_enemies) {
 									else if (ch == KEY_RIGHT) {
 										sel = (sel + 1) % n;
 									}
+								else if (ch == 27) {
+								cancelled = true;
+								break;
+								}
 									else if (ch == '\n') {
 										index_to_use = index_alive_enemies[sel];
 										if (party[actor.index].get_abilities()[selected_skill].cost_type == AbilityCost::HP && party[actor.index].get_abilities()[selected_skill].cost <= party[actor.index].get_hp()) {
@@ -356,6 +402,12 @@ void battle(std::vector<Enemy>& battle_enemies) {
 								}
 							}
 						}
+					}
+
+					if (cancelled) {
+						battle_choice = 0;
+						turn_done = false;
+						break;
 					}
 
 					draw_player_team_status(party, party_status, index_to_use);
@@ -402,6 +454,17 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					// select item
 					selected = 0;
 					page_offset = 1;
+					if (inventory.empty()) {
+						wclear(textbox);
+						box(textbox, 0, 0);
+						mvwprintw(textbox, 2, 2, "Inventory is empty.");
+						wrefresh(textbox);
+						wait_input();
+						battle_choice = 0;
+						turn_done = false;
+						break;
+					}
+					bool cancelled = false;
 					while (1) {
 						show_item_description(textbox);
 						draw_inventory(inventory_win);
@@ -411,6 +474,10 @@ void battle(std::vector<Enemy>& battle_enemies) {
 			            }
 			            else if (ch == KEY_DOWN && selected < inventory.size()-1 && selected < (page_offset * item_per_page)-1) {
 			                selected++;
+			            }
+			            else if (ch == 27) {
+			                cancelled = true;
+			                break;
 			            }
 			            else if (ch == 'z' && page_offset > 1) {
 			                page_offset--;
@@ -423,6 +490,11 @@ void battle(std::vector<Enemy>& battle_enemies) {
 			            else if (ch == '\n' && get_item_by_id(inventory[selected].item_id).activable_in_battle) {
 			                break;
 			            }
+					}
+					if (cancelled) {
+						battle_choice = 0;
+						turn_done = false;
+						break;
 					}
 					Item item = get_item_by_id(inventory[selected].item_id);
 					// check index to use (enemy selection)
@@ -441,11 +513,20 @@ void battle(std::vector<Enemy>& battle_enemies) {
 								else if (ch == KEY_DOWN && index_to_use < party.size() - 1) {
 									index_to_use++;
 								}
+								else if (ch == 27) {
+									cancelled = true;
+									break;
+								}
 								if (ch == '\n') {
 									break;
 								}	
 							}
 							
+						}
+						if (cancelled) {
+						battle_choice = 0;
+						turn_done = false;
+						break;
 						}
 						else {
 							index_alive_enemies.clear();
@@ -466,7 +547,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 									wrefresh(battle_window);
 									wclear(textbox);
 									box(textbox, 0, 0);
-									mvwprintw(textbox, 2, 2, "Target: %s", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
+									mvwprintw(textbox, 2, 2, "Target: %s (ESC to cancel)", battle_enemies[index_alive_enemies[sel]].get_name().c_str());
 									wrefresh(textbox);
 	
 									ch = getch();
@@ -475,6 +556,10 @@ void battle(std::vector<Enemy>& battle_enemies) {
 									}
 									else if (ch == KEY_RIGHT) {
 										sel = (sel + 1) % n;
+									}
+									else if (ch == 27) {
+										cancelled = true;
+										break;
 									}
 									else if (ch == '\n') {
 										index_to_use = index_alive_enemies[sel];
@@ -485,6 +570,11 @@ void battle(std::vector<Enemy>& battle_enemies) {
 						}
 					}
 
+								if (cancelled) {
+									battle_choice = 0;
+									turn_done = false;
+									break;
+								}
 					// apply effects
 					switch (item.type) {
 						case ItemType::HEALING_HP:
@@ -654,6 +744,8 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					                else {
 					                	mvwprintw(textbox, 2, 2, "%s could not be cured.", member.get_name().c_str());
 					                }
+					                wrefresh(textbox);
+					                wait_input();
 								}
 								
 							}
@@ -939,6 +1031,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 					    wait_input();
 					    break;
 					}
+				}
 				}
 				
 				if (party[actor.index].get_status() == "Poison") {
@@ -1305,7 +1398,7 @@ void gun_attack(const Character& attacker, Enemy& defender, WINDOW* textbox) {
 			status_to_apply = "";
 			break;
 	}
-	if (status_to_apply != "" && gen() % 4 == 0) {
+	if (status_to_apply != "" && gen() % 4 == 0 && defender.get_status() == "Normal") {
 		defender.set_status(status_to_apply);
 		wclear(textbox);
 		box(textbox, 0, 0);
@@ -1484,6 +1577,7 @@ void cure_status_skill(WINDOW* textbox, Ability skill, int index_to_use) {
 			wclear(textbox);
 			box(textbox, 0, 0);
 			mvwprintw(textbox, 2, 2, "%s was cured!", party[index_to_use].get_name().c_str());
+			party[index_to_use].set_status("Normal");
 			wrefresh(textbox);
 			wait_input();
 		}
@@ -1518,7 +1612,7 @@ void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vec
 	}
 	if (index_to_use == -1) {
 		for (Enemy& enemy : battle_enemies) {
-			if (enemy.is_alive() && enemy.get_status() == "Normal" && gen() % 100 <= skill.accuracy) {
+			if (enemy.is_alive() && enemy.get_status() == "Normal" && gen() % 100 <= skill.status_chance) {
 				enemy.set_status(status);
 				wclear(textbox);
 				box(textbox, 0, 0);
@@ -1538,7 +1632,7 @@ void put_status_skill(WINDOW* textbox, Ability skill, int index_to_use, std::vec
 		}
 	}
 	else {
-		if (battle_enemies[index_to_use].is_alive() && battle_enemies[index_to_use].get_status() == "Normal" && gen()%100 <= skill.accuracy) {
+		if (battle_enemies[index_to_use].is_alive() && battle_enemies[index_to_use].get_status() == "Normal" && gen()%100 <= skill.status_chance) {
 			battle_enemies[index_to_use].set_status(status);
 			wclear(textbox);
 			box(textbox, 0, 0);
@@ -1640,7 +1734,7 @@ void damaging_skill_to_single_enemy(WINDOW* textbox, const Ability& skill, int a
 						status = "Mute";
 						break;
 				}
-				if (gen() % 100 <= skill.status_chance) {
+				if (gen() % 100 <= skill.status_chance && enemy.get_status() == "Normal") {
 					enemy.set_status(status);
 					wclear(textbox);
 					box(textbox, 0, 0);
@@ -2007,7 +2101,7 @@ void damaging_skill_to_single_player(WINDOW* textbox, const Ability& skill, cons
 						status = "Mute";
 						break;
 				}
-				if (gen() % 100 <= skill.status_chance) {
+				if (gen() % 100 <= skill.status_chance && member.get_status() == "Normal") {
 					member.set_status(status);
 					wclear(textbox);
 					box(textbox, 0, 0);
