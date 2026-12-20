@@ -21,7 +21,7 @@ bool check_opened_chest(int chest_id) {
 
 int check_event_present(int map_id, int p_x, int p_y) {
     // insert map_id
-    return sample_map[p_x][p_y];
+    return sample_map[p_y][p_x];
 }
 
 std::string get_chest_item(int chest_id) {

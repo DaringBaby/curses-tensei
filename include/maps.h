@@ -1,11 +1,13 @@
 #pragma once
+#include "events_system.h"
 #include <string>
 #include <vector>
 
-struct Chest {
-    int id;
-    bool is_open;
-    int item_id;
+struct Map {
+	std::string name;
+	int id;
+	int minimap[10][10];
+	std::vector<Event> events;
 };
 
 inline int sample_map[10][10] = {
@@ -21,7 +23,7 @@ inline int sample_map[10][10] = {
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
 };
 
-inline std::vector<Chest> chests = {
-    {2, false, 52},
-    {3, false, 3}
-};
+
+inline Map map_1 = {"Test Map", 0, sample_map, events};
+
+// TODO: FINIRE

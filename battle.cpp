@@ -51,7 +51,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 				draw_skill_menu(skills_win, textbox, actor.index);
 				battle_choice = 0;
 				if (party[actor.index].get_status() != "Normal") {
-					if (gen() % 4) {
+					if (gen() % 3 < 2) {
 						mvwprintw(textbox, 2, 2, "%s recovered from %s!", party[actor.index].get_name().c_str(), party[actor.index].get_status().c_str());
 						wrefresh(textbox);
 						party[actor.index].set_status("Normal");
@@ -1054,7 +1054,7 @@ void battle(std::vector<Enemy>& battle_enemies) {
 				box(textbox, 0, 0);
 				
 				if (battle_enemies[actor.index].get_status() != "Normal") {
-					if (gen() % 4) {
+					if (gen() % 3 < 2) {
 						mvwprintw(textbox, 2, 2, "%s recovered from %s!", battle_enemies[actor.index].get_name().c_str(), battle_enemies[actor.index].get_status().c_str());
 						wrefresh(textbox);
 						battle_enemies[actor.index].set_status("Normal");

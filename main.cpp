@@ -123,13 +123,9 @@ int main(int argc, char** argv)
             if (ch == 'w' || ch == KEY_UP) {
                 nx += dx[p.dir];
                 ny += dy[p.dir];
-                steps_encounter--;
-                tot_steps++;
             } else if (ch == 's' || ch == KEY_DOWN) {
                 nx -= dx[p.dir];
                 ny -= dy[p.dir];
-                steps_encounter--;
-                tot_steps++;
             } else if (ch == 'a' || ch == KEY_LEFT) {
                 p.dir = (p.dir + 3) % 4; // gira a sinistra
             } else if (ch == 'd' || ch == KEY_RIGHT) {
@@ -146,6 +142,14 @@ int main(int argc, char** argv)
             break;
 			
         case game_states::ITEM_MENU:
+            if (ch == 27) {
+                selected = -1;
+                selected_member = -1;
+                selected_equip_slot = -1;
+                selected_skill = -1;
+                current_state = game_states::FIELD;
+                break;
+            }
             if (ch == KEY_UP && selected > item_per_page * (page_offset-1)) {
                 selected--;
             }
@@ -177,6 +181,11 @@ int main(int argc, char** argv)
             show_item_description(win1);
             break;
         case game_states::USE_ITEM_ON_CHAR:
+            if (ch == 27) {
+                selected_member = -1;
+                current_state = game_states::ITEM_MENU;
+                break;
+            }
             if (ch == KEY_UP && selected_member > 0) {
                 selected_member--;
             }
@@ -193,6 +202,13 @@ int main(int argc, char** argv)
             }
             break;
         case game_states::SELECT_CHARA_STATUS:
+            if (ch == 27) {
+                selected_member = -1;
+                selected_equip_slot = -1;
+                selected_skill = -1;
+                current_state = game_states::FIELD;
+                break;
+            }
             if (ch == KEY_UP && selected_member > 0) {
                 selected_member--;
             }
@@ -205,6 +221,13 @@ int main(int argc, char** argv)
             }
             break;
         case game_states::STATUS_MENU:
+            if (ch == 27) {
+                selected_equip_slot = -1;
+                selected_equip = -1;
+                selected_skill = -1;
+                current_state = game_states::SELECT_CHARA_STATUS;
+                break;
+            }
         	if (ch == KEY_UP && selected_equip_slot > 0) {
         		selected_equip_slot--;
         	}
@@ -221,6 +244,11 @@ int main(int argc, char** argv)
        	    }
             break;
         case game_states::EQUIP_SELECTION:
+            if (ch == 27) {
+                selected_equip = -1;
+                current_state = game_states::STATUS_MENU;
+                break;
+            }
         	if (ch == KEY_UP && selected_equip > 0) {
         		selected_equip--;
         	}
@@ -240,6 +268,11 @@ int main(int argc, char** argv)
         	}
         	break;
         case game_states::SKILL_MENU:
+            if (ch == 27) {
+                selected_skill = -1;
+                current_state = game_states::STATUS_MENU;
+                break;
+            }
         	if (ch == KEY_UP && selected_skill > 0) {
         		selected_skill--;
         	}
@@ -251,6 +284,8 @@ int main(int argc, char** argv)
         if (!is_wall(nx, ny)) {
             p.x = nx;
             p.y = ny;
+            tot_steps++;
+            steps_encounter--;
         }
     }
     delwin(game_win);
