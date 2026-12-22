@@ -32,8 +32,31 @@ inline Map map_1 = {
 	{
 		{1, 8, 8, "Chest", EventType::CHEST, WarpType::NONE, true, 0, 0, 0, std::optional<Chest>{Chest{false, 52}}},
 		{2, 1, 8, "Chest", EventType::CHEST, WarpType::NONE, true, 0, 0, 0, std::optional<Chest>{Chest{false, 3}}},
-		{3, 2, 1, "Woman", EventType::PERSON, WarpType::NONE, true, 0, 0, 0}
+		{3, 2, 1, "Woman", EventType::PERSON, WarpType::NONE, true, 0, 0, 0},
+		{4, 8, 0, "Basement", EventType::WARP, WarpType::STAIRS_UP, true, 1, 1, 1}
 	}
 };
 
 // TODO: FINIRE
+
+inline Map map_2 = {
+	"Test Map 2",
+	1,
+	{{
+		{1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
+		{1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{1, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+		{1, 1, 1, 1, 1, 1, 1, 1, 1, 1},		
+	}},
+	{
+		{7, 1, 0, "1F", EventType::WARP, WarpType::STAIRS_DOWN, true, 0, 8, 1}
+	}
+};
+
+inline std::vector<Map> maps = {map_1, map_2};

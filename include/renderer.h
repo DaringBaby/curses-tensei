@@ -12,3 +12,4 @@ void draw_side_wall(WINDOW *win, int is_left, int outer_x, int outer_y, int inne
 void draw_side_opening(WINDOW *win, int is_left, int outer_x, int outer_y, int inner_x, int inner_y, char fill);
 void render_view(WINDOW *win, Player p);
 void draw_chest(WINDOW *win, bool is_open = false);
+void draw_person(WINDOW *win);

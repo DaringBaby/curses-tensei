@@ -3,7 +3,7 @@
 #include "include/events_system.h"
 
 int check_event(int event_id) {
-    for (const Event& event : map_1.events) {
+    for (const Event& event : maps[current_map].events) {
         if (event.id == event_id) {
             return event.type;
         }
@@ -12,7 +12,7 @@ int check_event(int event_id) {
 }
 
 bool check_opened_chest(int event_id) {
-    for (const Event& event : map_1.events) {
+    for (const Event& event : maps[current_map].events) {
         if (event.id == event_id && event.chest.has_value()) {
             return event.chest->is_open;
         }
@@ -22,7 +22,7 @@ bool check_opened_chest(int event_id) {
 
 int check_event_present(int map_id, int p_x, int p_y) {
     // insert map_id
-    for (const Event& event : map_1.events) {
+    for (const Event& event : maps[current_map].events) {
         if (event.active && event.pos_x == p_x && event.pos_y == p_y) {
             return event.id;
         }
@@ -31,7 +31,7 @@ int check_event_present(int map_id, int p_x, int p_y) {
 }
 
 std::string get_chest_item(int event_id) {
-    for (Event& event : map_1.events) {
+    for (Event& event : maps[current_map].events) {
         if (event.id == event_id && event.type == EventType::CHEST && event.chest.has_value() && !event.chest->is_open) {
             event.chest->is_open = true;
             return get_item_by_id(event.chest->item_id).name;
@@ -40,7 +40,7 @@ std::string get_chest_item(int event_id) {
     return "Nothing";
 }
 
-void run_event_script(int id, WINDOW* textbox) {
+void run_event_script(int id, WINDOW* textbox, Player& p) {
 	for (auto& script : scripts) {
 		if (script.event_id != id) {
 			continue;
@@ -49,23 +49,26 @@ void run_event_script(int id, WINDOW* textbox) {
 		switch (script.type) {
 			case ActionType::SAY:
 				set_text(textbox, script.text);
-				wait_input();
 				break;
 			case ActionType::GIVE_ITEM:
 				obtain_item(textbox, script.value);
-				wait_input();
 				break;
 			case ActionType::REMOVE_ITEM:
 				remove_item(textbox, script.value);
-				wait_input();
 				break;
 			case ActionType::WARP_TO:
+				p.x = script.w_x;
+				p.y = script.w_y;
+				current_map = warp_to;
+				p.dir = -p.dir;
 				// warp
 				break;
 			case ActionType::SET_FLAG:
 				// set flag
+				break;
 			case ActionType::START_BATTLE:
 				// set battle id
+				// doesnt reload ui after text
 				erase();
             	refresh();
             	start_battle();
@@ -74,6 +77,7 @@ void run_event_script(int id, WINDOW* textbox) {
 				break;
 		}
 	}
+	wclear(textbox);
 }
 
 void obtain_item(WINDOW* textbox, int value) {

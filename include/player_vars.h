@@ -12,6 +12,8 @@ inline int money = 120;
 inline int enemies_defeated = 0;
 inline int game_overs = 0;
 inline int tot_steps = 0;
+inline int current_map = 0;
+
 
 inline std::vector<InventorySlot> inventory;
 inline std::vector<Character> party;

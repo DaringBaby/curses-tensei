@@ -38,7 +38,7 @@ void render_minimap(WINDOW *win, Player p) {
                 mvwaddch(win, y + 2, x * 2 + 2, dir_chars[p.dir]);
                 wattroff(win, A_BOLD | A_REVERSE);
             } else {
-                char c = map_1.minimap[y][x];
+                char c = maps[current_map].minimap[y][x];
                 switch (c) {
                     case 0:
                         c = '.';

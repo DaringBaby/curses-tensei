@@ -3,7 +3,7 @@
 
 int is_wall(int x, int y) {
     if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) return 1;
-    return map_1.minimap[y][x] == 1;
+    return maps[current_map].minimap[y][x] == 1;
 }
 
 void draw_front_wall(WINDOW *win, int x1, int y1, int x2, int y2, char fill) {
@@ -91,8 +91,52 @@ void render_view(WINDOW *win, Player p) {
                 }
             }
         }
+        if (d == 0) {
+            int event_id = check_event_present(0, p.x, p.y);
+            if (event_id > 0 && check_event(event_id) == EventType::PERSON) {
+                draw_person(win);
+            }
+        }
     }
 
+    wrefresh(win);
+}
+
+void draw_person(WINDOW *win) {
+    const int H = 8;
+    const int W = 20;
+
+    const char* sprite[H] = {
+        "       .---.        ",
+        "      /~~~~~\\       ",
+        "      | o o |       ",
+        "      |  ~  |       ",
+        "      '-._.-'       ",
+        "      ./| |\\.       ",
+        "     /  | |  \\      ",
+        "    /___|_|___\\     "
+    };
+
+    int start_y = GAME_HEIGHT - H - 3;
+    int start_x = (GAME_WIDTH - W) / 2;
+
+    wattron(win, COLOR_PAIR(4));
+    for (int y = 0; y < H; y++) {
+        int first_char = -1;
+        int last_char = -1;
+        for (int x = 0; x < W; x++) {
+            if (sprite[y][x] != ' ') {
+                if (first_char == -1) first_char = x;
+                last_char = x;
+            }
+        }
+        if (first_char != -1) {
+            for (int x = first_char; x <= last_char; x++) {
+                mvwaddch(win, start_y + y, start_x + x, sprite[y][x]);
+            }
+        }
+    }
+    wattroff(win, COLOR_PAIR(4));
     wrefresh(win);
 }
 

@@ -45,11 +45,11 @@ struct ScriptStep {
 
 // first script example
 
-std::vector<ScriptStep> scripts = {
+inline std::vector<ScriptStep> scripts = {
 	{3, SAY, "Hi! This is the first script.", 0},
 	{3, SAY, "Take this.", 0},
 	{3, GIVE_ITEM, "", 4},
-	{3, START_BATTLE, 0},
+	// {3, START_BATTLE, "", 0},
 	{3, SAY, "Goodbye!", 0}
 };
 
@@ -59,9 +59,10 @@ int check_event(int event_id);
 bool check_opened_chest(int event_id);
 int check_event_present(int map_id, int p_x, int p_y);
 std::string get_chest_item(int event_id);
-void run_event_script(int id, WINDOW* textbox);
+void run_event_script(int id, WINDOW* textbox, Player& p);
 
 void obtain_item(WINDOW* textbox, int value);
 void remove_item(WINDOW* textbox, int value);
 
 extern void wait_input();
+extern typedef struct Player;

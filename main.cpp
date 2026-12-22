@@ -111,21 +111,29 @@ int main(int argc, char** argv)
         switch (current_state) {
         case game_states::FIELD:
             if (ch == '\n' || ch == '\r' || ch == KEY_ENTER || ch == ' ') {
+				int fx = p.x + dx[p.dir];
+				int fy = p.y + dy[p.dir];
+				
+				int event_warp = check_event_present(current_map, fx, fy);
+				if (event > 0 && check_event(event) == EventType::WARP) {
+				    run_event_script(event_warp, win1, p);
+				    break;
+				}
                 int event =  check_event_present(0, nx, ny);
                 if ( event > 0) {
                     if (check_event(event) == EventType::CHEST) {
                         // chest
                         set_text(win1, "You obtained: " +  get_chest_item(event) + ".");
+						add_item(get_item_by_name(get_chest_item(event)).id, 1);
                     }
                     else if (check_event(event) == EventType::PERSON) {
-                    	run_event_script(event, win1);
+                    	run_event_script(event, win1, p);
                     }
                     else {
                         set_text(win1, "Nothing happens.");
                     }
                 }
             }
-
             if (ch == 'w' || ch == KEY_UP) {
                 nx += dx[p.dir];
                 ny += dy[p.dir];
