@@ -1,8 +1,13 @@
 #pragma once
 #include "items.h"
 #include "player_vars.h"
+#include "gui.h"
+#include "battle.h"
+#include <optional>
 #include <string>
 #include <vector>
+#include <format>
+
 enum EventType {
 	CHEST, PERSON, WARP
 };
@@ -11,8 +16,11 @@ enum WarpType {
 	NONE, STAIRS_UP, STAIRS_DOWN, DOOR, TELEPORT
 };
 
+enum ActionType {
+	SAY, GIVE_ITEM, REMOVE_ITEM, START_BATTLE, SET_FLAG, IF_FLAG, WARP_TO
+};
+
 struct Chest {
-	int id;
 	bool is_open;
 	int item_id;
 };
@@ -27,22 +35,33 @@ struct Event {
 	std::optional<Chest> chest;
 };
 
-inline std::vector<Event> events = {
-	{1, 8, 8, "Chest", EventType::CHEST, WarpType::NONE, true, 0, 0, 0, {2, false, 52}},
-	{2, 1, 1, "Chest", EventType::CHEST, WarpType::NONE, true, 0, 0, 0, {3, false, 3}}
+
+struct ScriptStep {
+	int event_id;
+	ActionType type;
+	std::string text;
+	int value;
 };
 
-inline std::vector<Chest> chests = {
-    {2, false, 52},
-    {3, false, 3}
+// first script example
+
+std::vector<ScriptStep> scripts = {
+	{3, SAY, "Hi! This is the first script.", 0},
+	{3, SAY, "Take this.", 0},
+	{3, GIVE_ITEM, "", 4},
+	{3, START_BATTLE, 0},
+	{3, SAY, "Goodbye!", 0}
 };
 
 
 
-int check_event(int event_id);          // 0: person, 1: chest
-bool check_opened_chest(int chest_id);
+int check_event(int event_id);
+bool check_opened_chest(int event_id);
 int check_event_present(int map_id, int p_x, int p_y);
-std::string get_chest_item(int chest_id);
+std::string get_chest_item(int event_id);
+void run_event_script(int id, WINDOW* textbox);
 
+void obtain_item(WINDOW* textbox, int value);
+void remove_item(WINDOW* textbox, int value);
 
-// TODO: finire
+extern void wait_input();

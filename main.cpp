@@ -113,9 +113,15 @@ int main(int argc, char** argv)
             if (ch == '\n' || ch == '\r' || ch == KEY_ENTER || ch == ' ') {
                 int event =  check_event_present(0, nx, ny);
                 if ( event > 0) {
-                    if (check_event(event) == 1) {
+                    if (check_event(event) == EventType::CHEST) {
                         // chest
                         set_text(win1, "You obtained: " +  get_chest_item(event) + ".");
+                    }
+                    else if (check_event(event) == EventType::PERSON) {
+                    	run_event_script(event, win1);
+                    }
+                    else {
+                        set_text(win1, "Nothing happens.");
                     }
                 }
             }

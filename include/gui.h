@@ -33,9 +33,6 @@ using namespace std;
 
 
 
-#define MAP_H 10
-#define MAP_W 10
-
 typedef struct {
     int x, y;
     int dir;

@@ -1,5 +1,4 @@
 #pragma once
-#include "player_vars.h"
 #include "abilities.h"
 #include <string>
 #include <vector>

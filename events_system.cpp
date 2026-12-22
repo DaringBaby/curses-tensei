@@ -1,19 +1,20 @@
 #include "include/maps.h"
 #include "include/player_vars.h"
+#include "include/events_system.h"
 
 int check_event(int event_id) {
-    if (event_id > 200) {
-        return 0;           // person
+    for (const Event& event : map_1.events) {
+        if (event.id == event_id) {
+            return event.type;
+        }
     }
-    else {
-        return 1;           // chest
-    }
+    return -1;
 }
 
-bool check_opened_chest(int chest_id) {
-    for (auto& chest : chests) {
-        if (chest_id == chest.id) {
-            return chest.is_open;
+bool check_opened_chest(int event_id) {
+    for (const Event& event : map_1.events) {
+        if (event.id == event_id && event.chest.has_value()) {
+            return event.chest->is_open;
         }
     }
     return false;
@@ -21,16 +22,72 @@ bool check_opened_chest(int chest_id) {
 
 int check_event_present(int map_id, int p_x, int p_y) {
     // insert map_id
-    return sample_map[p_y][p_x];
+    for (const Event& event : map_1.events) {
+        if (event.active && event.pos_x == p_x && event.pos_y == p_y) {
+            return event.id;
+        }
+    }
+    return 0;
 }
 
-std::string get_chest_item(int chest_id) {
-    for (auto& chest : chests) {
-        if (chest_id == chest.id && !chest.is_open) {
-            chest.is_open = true;
-            add_item(chest.item_id, 1);
-            return get_item_by_id(chest.item_id).name;
+std::string get_chest_item(int event_id) {
+    for (Event& event : map_1.events) {
+        if (event.id == event_id && event.type == EventType::CHEST && event.chest.has_value() && !event.chest->is_open) {
+            event.chest->is_open = true;
+            return get_item_by_id(event.chest->item_id).name;
         }
     }
     return "Nothing";
 }
+
+void run_event_script(int id, WINDOW* textbox) {
+	for (auto& script : scripts) {
+		if (script.event_id != id) {
+			continue;
+		} 
+		// todo: check flag
+		switch (script.type) {
+			case ActionType::SAY:
+				set_text(textbox, script.text);
+				wait_input();
+				break;
+			case ActionType::GIVE_ITEM:
+				obtain_item(textbox, script.value);
+				wait_input();
+				break;
+			case ActionType::REMOVE_ITEM:
+				remove_item(textbox, script.value);
+				wait_input();
+				break;
+			case ActionType::WARP_TO:
+				// warp
+				break;
+			case ActionType::SET_FLAG:
+				// set flag
+			case ActionType::START_BATTLE:
+				// set battle id
+				erase();
+            	refresh();
+            	start_battle();
+            	erase();
+            	refresh();
+				break;
+		}
+	}
+}
+
+void obtain_item(WINDOW* textbox, int value) {
+	std::string item_name = get_item_by_id(value).name;
+	std::string msg = std::format("You obtained: {}!", item_name);
+	set_text(textbox, msg);
+	add_item(value, 1);
+}
+
+void remove_item(WINDOW* textbox, int value) {
+	std::string item_name = get_item_by_id(value).name;
+	std::string msg = std::format ("You lost: {}!", item_name);
+	set_text(textbox, msg);
+	use_item(value);
+}
+
+

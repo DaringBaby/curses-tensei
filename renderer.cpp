@@ -3,7 +3,7 @@
 
 int is_wall(int x, int y) {
     if (x < 0 || x >= MAP_W || y < 0 || y >= MAP_H) return 1;
-    return sample_map[y][x] == 1;
+    return map_1.minimap[y][x] == 1;
 }
 
 void draw_front_wall(WINDOW *win, int x1, int y1, int x2, int y2, char fill) {
@@ -84,10 +84,10 @@ void render_view(WINDOW *win, Player p) {
 
         if (is_wall(cx + f_dx, cy + f_dy)) {
             draw_front_wall(win, ix, iy, GAME_WIDTH - 1 - ix, GAME_HEIGHT - 1 - iy, shades[d]);
-            if (d == 0 && sample_map[p.x][p.y] >= 2) {
-                int type_event = check_event(sample_map[p.x][p.y]);
-                if (type_event == 1) {
-                    draw_chest(win, check_opened_chest(sample_map[p.x][p.y]));
+            if (d == 0) {
+                int event_id = check_event_present(0, p.x, p.y);
+                if (event_id > 0 && check_event(event_id) == EventType::CHEST) {
+                    draw_chest(win, check_opened_chest(event_id));
                 }
             }
         }

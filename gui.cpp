@@ -38,7 +38,7 @@ void render_minimap(WINDOW *win, Player p) {
                 mvwaddch(win, y + 2, x * 2 + 2, dir_chars[p.dir]);
                 wattroff(win, A_BOLD | A_REVERSE);
             } else {
-                char c = sample_map[y][x];
+                char c = map_1.minimap[y][x];
                 switch (c) {
                     case 0:
                         c = '.';
@@ -119,6 +119,8 @@ void draw_player_team_status(std::vector<Character> party, WINDOW* party_win, in
 }
 
 void set_text(WINDOW* textbox, std::string message) {
+	wclear(textbox);
+	box(textbox, 0, 0);
     mvwprintw(textbox, 1, 2, "%s", message.c_str());
     mvwprintw(textbox, TEXTBOX_HEIGHT - 2, TEXTBOX_WIDTH - 12, "[ENTER...]");
     wrefresh(textbox);
