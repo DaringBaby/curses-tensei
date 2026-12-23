@@ -1,6 +1,7 @@
 #pragma once
 #include "items.h"
 #include "player_vars.h"
+#include "flags.h"
 #include <ncurses.h>
 #include <optional>
 #include <string>
@@ -18,7 +19,7 @@ enum WarpType {
 };
 
 enum ActionType {
-	SAY, GIVE_ITEM, REMOVE_ITEM, START_BATTLE, SET_FLAG, IF_FLAG, WARP_TO
+	SAY, GIVE_ITEM, REMOVE_ITEM, START_BATTLE, SET_FLAG, IF_FLAG, IF_NOT_FLAG, ELSE, ENDIF, WARP_TO
 };
 
 struct Chest {
@@ -53,7 +54,14 @@ inline std::vector<ScriptStep> scripts = {
 	// {3, START_BATTLE, "", 0},
 	{3, SAY, "Goodbye!", 0},
 	{4, WARP_TO, "", 0},
-	{7, WARP_TO, "", 0}
+	{7, WARP_TO, "", 0},
+	{8, IF_NOT_FLAG, "", 10},
+	{8, SAY, "Oh, a visitor. Take this medicine.", 0},
+	{8, GIVE_ITEM, "", 3},
+	{8, SET_FLAG, "", 10},
+	{8, ELSE, "", 0},
+	{8, SAY, "You already got my medicine.", 0},
+	{8, ENDIF, "", 0}
 };
 
 

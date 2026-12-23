@@ -62,7 +62,7 @@ int main(int argc, char** argv)
     Player p = {1, 1, 1};
     int ch;
 
-	int steps_encounter = 15;
+	int steps_encounter = 999;
 
 
     box(game_win, 0, 0);
@@ -115,12 +115,7 @@ int main(int argc, char** argv)
 				int fy = p.y + dy[p.dir];
 				int event_warp = check_event_present(current_map, fx, fy);
 				if (event_warp > 0 && check_event(event_warp) == EventType::WARP) {
-				    Event* warp = get_event_by_id(event_warp);
-				    if (warp != nullptr) {
-				        current_map = warp->warp_to;
-				        p.x = warp->w_x;
-				        p.y = warp->w_y;
-				    }
+				   	run_event_script(event_warp, win1, p);
 				    break;
 				}
                 int event = check_event_present(current_map, p.x, p.y);

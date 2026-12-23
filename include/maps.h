@@ -55,7 +55,8 @@ inline Map map_2 = {
 		{1, 1, 1, 1, 1, 1, 1, 1, 1, 1},		
 	}},
 	{
-		{7, 1, 0, "1F", EventType::WARP, WarpType::STAIRS_DOWN, true, 0, 8, 1}
+		{7, 1, 0, "1F", EventType::WARP, WarpType::STAIRS_DOWN, true, 0, 8, 1},
+		{8, 3, 3, "Old Man", EventType::PERSON, WarpType::NONE, true, 0, 0, 0}
 	}
 };
 

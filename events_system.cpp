@@ -24,7 +24,7 @@ bool check_opened_chest(int event_id) {
 
 int check_event_present(int map_id, int p_x, int p_y) {
     // insert map_id
-    for (const Event& event : maps[current_map].events) {
+    for (const Event& event : maps[map_id].events) {
         if (event.active && event.pos_x == p_x && event.pos_y == p_y) {
             return event.id;
         }
@@ -52,44 +52,76 @@ Event* get_event_by_id(int event_id) {
     return nullptr;
 }
 
+static bool flag_is_true(int id) {
+	std::map<int, bool>::const_iterator it = flags.find(id);
+	if (it == flags.end()) {
+		return false;
+	}
+	return it->second;
+}
+
 void run_event_script(int id, WINDOW* textbox, Player& p) {
+	bool skip = false;
+
 	for (auto& script : scripts) {
 		if (script.event_id != id) {
 			continue;
 		}
-		switch (script.type) {
-			case ActionType::SAY:
-				set_text(textbox, script.text);
-				break;
-			case ActionType::GIVE_ITEM:
-				obtain_item(textbox, script.value);
-				break;
-			case ActionType::REMOVE_ITEM:
-				remove_item(textbox, script.value);
-				break;
-			case ActionType::WARP_TO: {
-				for (const Event& event : maps[current_map].events) {
-					if (event.id == id) {
-						p.x = event.w_x;
-						p.y = event.w_y;
-						p.dir = -p.dir;
-						p.dir = (p.dir + 2) % 4;
-						break;
-					}
-				}
-				break;
+
+		if (script.type == ActionType::IF_FLAG) {
+			if (!flag_is_true(script.value)) {
+				skip = true;
 			}
-			case ActionType::SET_FLAG:
-				break;
-			case ActionType::START_BATTLE:
-				erase();
+			else {
+				skip = false;
+			}
+		}
+		else if (script.type == ActionType::IF_NOT_FLAG) {
+			if (flag_is_true(script.value)) {
+				skip = true;
+			}
+			else {
+				skip = false;
+			}
+		}
+		else if (script.type == ActionType::ELSE) {
+			skip = !skip;
+		}
+		else if (script.type == ActionType::ENDIF) {
+			skip = false;
+		}
+		else if (skip) {
+			continue;
+		}
+		else if (script.type == ActionType::SAY) {
+			set_text(textbox, script.text);
+		}
+		else if (script.type == ActionType::GIVE_ITEM) {
+			obtain_item(textbox, script.value);
+		}
+		else if (script.type == ActionType::REMOVE_ITEM) {
+			remove_item(textbox, script.value);
+		}
+		else if (script.type == ActionType::WARP_TO) {
+			for (const Event& event : maps[current_map].events) {
+				if (event.id == id) {
+					current_map = event.warp_to;
+					p.x = event.w_x;
+					p.y = event.w_y;
+					p.dir = (p.dir + 2) % 4;
+					break;
+				}
+			}
+		}
+		else if (script.type == ActionType::SET_FLAG) {
+			flags[script.value] = true;
+		}
+		else if (script.type == ActionType::START_BATTLE) {
+			erase();
             	refresh();
             	start_battle();
             	erase();
             	refresh();
-				break;
-			case ActionType::IF_FLAG:
-				break;
 		}
 	}
 	wclear(textbox);

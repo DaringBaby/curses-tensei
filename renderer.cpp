@@ -85,7 +85,7 @@ void render_view(WINDOW *win, Player p) {
         if (is_wall(cx + f_dx, cy + f_dy)) {
             draw_front_wall(win, ix, iy, GAME_WIDTH - 1 - ix, GAME_HEIGHT - 1 - iy, shades[d]);
             if (d == 0) {
-                int event_id = check_event_present(0, p.x, p.y);
+                int event_id = check_event_present(current_map, p.x, p.y);
                 if (event_id > 0 && check_event(event_id) == EventType::CHEST) {
                     draw_chest(win, check_opened_chest(event_id));
                 }
@@ -99,7 +99,7 @@ void render_view(WINDOW *win, Player p) {
             }
         }
         if (d == 0) {
-            int event_id = check_event_present(0, p.x, p.y);
+            int event_id = check_event_present(current_map, p.x, p.y);
             if (event_id > 0 && check_event(event_id) == EventType::PERSON) {
                 draw_person(win);
             }
