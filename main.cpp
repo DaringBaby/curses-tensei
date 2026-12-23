@@ -113,18 +113,21 @@ int main(int argc, char** argv)
             if (ch == '\n' || ch == '\r' || ch == KEY_ENTER || ch == ' ') {
 				int fx = p.x + dx[p.dir];
 				int fy = p.y + dy[p.dir];
-				
 				int event_warp = check_event_present(current_map, fx, fy);
-				if (event > 0 && check_event(event) == EventType::WARP) {
-				    run_event_script(event_warp, win1, p);
+				if (event_warp > 0 && check_event(event_warp) == EventType::WARP) {
+				    Event* warp = get_event_by_id(event_warp);
+				    if (warp != nullptr) {
+				        current_map = warp->warp_to;
+				        p.x = warp->w_x;
+				        p.y = warp->w_y;
+				    }
 				    break;
 				}
-                int event =  check_event_present(0, nx, ny);
-                if ( event > 0) {
+                int event = check_event_present(current_map, p.x, p.y);
+                if (event > 0) {
                     if (check_event(event) == EventType::CHEST) {
-                        // chest
-                        set_text(win1, "You obtained: " +  get_chest_item(event) + ".");
-						add_item(get_item_by_name(get_chest_item(event)).id, 1);
+                        std::string item_name = get_chest_item(event);
+                        set_text(win1, "You obtained: " + item_name + ".");
                     }
                     else if (check_event(event) == EventType::PERSON) {
                     	run_event_script(event, win1, p);

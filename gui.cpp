@@ -27,7 +27,7 @@ void print_gui(WINDOW* win1, WINDOW* win2, WINDOW* party_win, WINDOW* quests_win
 void render_minimap(WINDOW *win, Player p) {
     werase(win);
     box(win, 0, 0);
-    mvwprintw(win, 0, 2, " AUTOMAP ");
+    mvwprintw(win, 0, 2, maps[current_map].name.c_str());
 
     char dir_chars[4] = {'^', '>', 'v', '<'};
 

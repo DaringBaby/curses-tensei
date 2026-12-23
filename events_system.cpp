@@ -1,6 +1,8 @@
 #include "include/maps.h"
 #include "include/player_vars.h"
 #include "include/events_system.h"
+#include "include/battle.h"
+#include "include/gui.h"
 
 int check_event(int event_id) {
     for (const Event& event : maps[current_map].events) {
@@ -34,18 +36,27 @@ std::string get_chest_item(int event_id) {
     for (Event& event : maps[current_map].events) {
         if (event.id == event_id && event.type == EventType::CHEST && event.chest.has_value() && !event.chest->is_open) {
             event.chest->is_open = true;
+            add_item(event.chest->item_id, 1);
             return get_item_by_id(event.chest->item_id).name;
         }
     }
     return "Nothing";
 }
 
+Event* get_event_by_id(int event_id) {
+    for (Event& event : maps[current_map].events) {
+        if (event.id == event_id) {
+            return &event;
+        }
+    }
+    return nullptr;
+}
+
 void run_event_script(int id, WINDOW* textbox, Player& p) {
 	for (auto& script : scripts) {
 		if (script.event_id != id) {
 			continue;
-		} 
-		// todo: check flag
+		}
 		switch (script.type) {
 			case ActionType::SAY:
 				set_text(textbox, script.text);
@@ -56,28 +67,34 @@ void run_event_script(int id, WINDOW* textbox, Player& p) {
 			case ActionType::REMOVE_ITEM:
 				remove_item(textbox, script.value);
 				break;
-			case ActionType::WARP_TO:
-				p.x = script.w_x;
-				p.y = script.w_y;
-				current_map = warp_to;
-				p.dir = -p.dir;
-				// warp
+			case ActionType::WARP_TO: {
+				for (const Event& event : maps[current_map].events) {
+					if (event.id == id) {
+						p.x = event.w_x;
+						p.y = event.w_y;
+						p.dir = -p.dir;
+						p.dir = (p.dir + 2) % 4;
+						break;
+					}
+				}
 				break;
+			}
 			case ActionType::SET_FLAG:
-				// set flag
 				break;
 			case ActionType::START_BATTLE:
-				// set battle id
-				// doesnt reload ui after text
 				erase();
             	refresh();
             	start_battle();
             	erase();
             	refresh();
 				break;
+			case ActionType::IF_FLAG:
+				break;
 		}
 	}
 	wclear(textbox);
+	box(textbox, 0, 0);
+	wrefresh(textbox);
 }
 
 void obtain_item(WINDOW* textbox, int value) {

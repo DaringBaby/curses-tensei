@@ -13,3 +13,4 @@ void draw_side_opening(WINDOW *win, int is_left, int outer_x, int outer_y, int i
 void render_view(WINDOW *win, Player p);
 void draw_chest(WINDOW *win, bool is_open = false);
 void draw_person(WINDOW *win);
+void draw_warp(WINDOW *win, WarpType type);

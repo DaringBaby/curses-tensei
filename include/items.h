@@ -466,7 +466,7 @@ inline Item get_item_by_id(int id) {
     return Item{};
 }
 
-inline Item get_item_by_name(std::string& name) {
+inline Item get_item_by_name(const std::string& name) {
 	for (const auto& item : item_db) {
 		if (item.name == name) {
 			return item;

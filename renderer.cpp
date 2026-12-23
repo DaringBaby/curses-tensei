@@ -72,13 +72,13 @@ void render_view(WINDOW *win, Player p) {
 
         if (is_wall(cx + l_dx, cy + l_dy)) {
             draw_side_wall(win, 1, ox, oy, ix, iy, shades[d]);
-        } else {
+        } else if (is_wall(cx + l_dx + f_dx, cy + l_dy + f_dy)) {
             draw_side_opening(win, 1, ox, oy, ix, iy, ' ');
         }
-
+        
         if (is_wall(cx + r_dx, cy + r_dy)) {
             draw_side_wall(win, 0, GAME_WIDTH - 1 - ox, oy, GAME_WIDTH - 1 - ix, iy, shades[d]);
-        } else {
+        } else if (is_wall(cx + r_dx + f_dx, cy + r_dy + f_dy)) {
             draw_side_opening(win, 0, GAME_WIDTH - 1 - ox, oy, GAME_WIDTH - 1 - ix, iy, ' ');
         }
 
@@ -88,6 +88,13 @@ void render_view(WINDOW *win, Player p) {
                 int event_id = check_event_present(0, p.x, p.y);
                 if (event_id > 0 && check_event(event_id) == EventType::CHEST) {
                     draw_chest(win, check_opened_chest(event_id));
+                }
+                int front_event = check_event_present(current_map, cx + f_dx, cy + f_dy);
+                if (front_event > 0 && check_event(front_event) == EventType::WARP) {
+                    Event* warp = get_event_by_id(front_event);
+                    if (warp != nullptr) {
+                        draw_warp(win, warp->warp_type);
+                    }
                 }
             }
         }
@@ -190,5 +197,86 @@ void draw_chest(WINDOW *win, bool is_open) {
     }
     wattroff(win, COLOR_PAIR(4));
 
+    wrefresh(win);
+}
+
+
+void draw_warp(WINDOW *win, WarpType type) {
+    const int H = 8;
+    const int W = 20;
+    const char* sprite[H];
+
+    const char* stairs_up[H] = {
+        "                    ",
+        "      ________      ",
+        "     |________|     ",
+        "    |__________|    ",
+        "   |____________|   ",
+        "  |______________|  ",
+        "  |              |  ",
+        "  |______________|  "
+    };
+    
+    const char* stairs_down[H] = {
+        "  ________________  ",
+        " |                | ",
+        " |   __________   | ",
+        " |  |__________|  | ",
+        " |   __________   | ",
+        " |  |__________|  | ",
+        " |________________| ",
+        "                    "
+    };
+    const char* door[H] = {
+        "      ________      ",
+        "     /        \\     ",
+        "    |  ______  |    ",
+        "    | |      | |    ",
+        "    | |    o | |    ",
+        "    | |      | |    ",
+        "    | |______| |    ",
+        "    |_|______|_|    "
+    };
+    const char* teleport[H] = {
+        "       .--.         ",
+        "     .'    '.       ",
+        "    /  .--.  \\      ",
+        "   |  (    )  |     ",
+        "   |   '--'   |     ",
+        "    \\        /      ",
+        "     '.____.'       ",
+        "                    "
+    };
+
+    if (type == WarpType::STAIRS_UP) {
+        for (int i = 0; i < H; i++) sprite[i] = stairs_up[i];
+    } else if (type == WarpType::STAIRS_DOWN) {
+        for (int i = 0; i < H; i++) sprite[i] = stairs_down[i];
+    } else if (type == WarpType::DOOR) {
+        for (int i = 0; i < H; i++) sprite[i] = door[i];
+    } else {
+        for (int i = 0; i < H; i++) sprite[i] = teleport[i];
+    }
+
+    int start_y = GAME_HEIGHT - H - 3;
+    int start_x = (GAME_WIDTH - W) / 2;
+
+    wattron(win, COLOR_PAIR(4));
+    for (int y = 0; y < H; y++) {
+        int first_char = -1;
+        int last_char = -1;
+        for (int x = 0; x < W; x++) {
+            if (sprite[y][x] != ' ') {
+                if (first_char == -1) first_char = x;
+                last_char = x;
+            }
+        }
+        if (first_char != -1) {
+            for (int x = first_char; x <= last_char; x++) {
+                mvwaddch(win, start_y + y, start_x + x, sprite[y][x]);
+            }
+        }
+    }
+    wattroff(win, COLOR_PAIR(4));
     wrefresh(win);
 }

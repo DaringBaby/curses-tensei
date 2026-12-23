@@ -33,10 +33,11 @@ using namespace std;
 
 
 
-typedef struct {
-    int x, y;
+struct Player {
+    int x;
+    int y;
     int dir;
-} Player;
+};
 
 
 inline string titolo = "Textbox";
